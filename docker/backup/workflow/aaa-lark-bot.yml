@@ -1,0 +1,3182 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: workflow
+  name: 智能客服
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/lark_trigger:0.1.2@a29fc76bb437fc1ec8c2a337fa8dcc37846ecc5397542bbbaf9f2b93cb1b1718
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/anthropic:0.3.44@04229a412f564ab4bdb5043c096dcde35dfc397b8e233ebc53192f026459c525
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/lark_message_and_group:1.0.0@b46efe69ac4d23ea94d9d616c48108a4d2a35b19e0853eff21be0015e731347d
+    version: null
+- current_identifier: null
+  type: package
+  value:
+    plugin_unique_identifier: verycloud/veryops:0.0.1@58b2f1baa5d137b91030c947ba8f3dc8c59c7bb683cf94ecf6e43cb72a334445
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: eft/redis:1.0.4@9183c375233e60ead40b17af358cdce3701f1e849b57a5c9527e0b078a782ef
+    version: null
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: zh-Hans
+  description: null
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: aaa
+  use_icon_as_answer_icon: false
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 当前 Lark 机器人的 open_id，用于群聊精确判断是否 @ 了本机器人（防止误回复普通群消息或 @他人的消息）
+    id: env-bot-open-id
+    name: bot_open_id
+    selector:
+    - env
+    - bot_open_id
+    value: ou_b77af431b1ff144b43386d9dd5bf59b8
+    value_type: string
+  - description: 对外回复展示的机器人名称
+    id: env-bot-name
+    name: bot_name
+    selector:
+    - env
+    - bot_name
+    value: 智能助手
+    value_type: string
+  - description: VeryOps 创建工单的默认产品 ID（未能从产品目录精确匹配时兜底使用）
+    id: env-default-product-id
+    name: default_product_id
+    selector:
+    - env
+    - default_product_id
+    value: 12
+    value_type: integer
+  - description: VeryOps 产品目录 JSON（[{id, name, keywords}]），按群聊内容自动匹配工单归属产品 ID
+    id: env-product-catalog
+    name: product_catalog
+    selector:
+    - env
+    - product_catalog
+    value: '[{"id": 12, "name": "AI系统", "keywords": ["AI", "智能助手", "机器人", "知识库", "模型",
+      "默认"]}]'
+    value_type: string
+  - description: 知识库未命中或异常时的兜底人工/建单引导文案
+    id: env-human-support-contact
+    name: human_support_contact
+    selector:
+    - env
+    - human_support_contact
+    value: 如需人工工程师进一步协助，请在群内直接 @我 发送「创建工单」，我将自动整理群聊上下文提交至 VeryOps 运维平台跟进。
+    value_type: string
+  features:
+    file_upload: {}
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: trigger-plugin
+        targetType: code
+      id: 1796782351610-source-1796790000002-target
+      selected: false
+      source: '1796782351610'
+      sourceHandle: source
+      target: '1796790000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1796790000002-source-1796790000003-target
+      selected: false
+      source: '1796790000002'
+      sourceHandle: source
+      target: '1796790000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: question-classifier
+      id: 1796790000003-should_reply_true-1796790000004-target
+      selected: false
+      source: '1796790000003'
+      sourceHandle: should_reply_true
+      target: '1796790000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: code
+      id: 1796790000004-cls_capability-1796790000010-target
+      selected: false
+      source: '1796790000004'
+      sourceHandle: cls_capability
+      target: '1796790000010'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1796790000010-source-1796790000040-target
+      selected: false
+      source: '1796790000010'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: tool
+      id: 1796790000004-cls_tech_qa-1796790000020-target
+      selected: false
+      source: '1796790000004'
+      sourceHandle: cls_tech_qa
+      target: '1796790000020'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1796790000020-source-1796790000021-target
+      selected: false
+      source: '1796790000020'
+      sourceHandle: source
+      target: '1796790000021'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1796790000021-source-1796790000022-target
+      selected: false
+      source: '1796790000021'
+      sourceHandle: source
+      target: '1796790000022'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: variable-aggregator
+      id: 1796790000022-source-1796790000040-target
+      selected: false
+      source: '1796790000022'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: tool
+      id: 1796790000004-cls_create_ticket-1796790000030-target
+      selected: false
+      source: '1796790000004'
+      sourceHandle: cls_create_ticket
+      target: '1796790000030'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1796790000030-source-1796790000031-target
+      selected: false
+      source: '1796790000030'
+      sourceHandle: source
+      target: '1796790000031'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1796790000031-source-1796790000032-target
+      selected: false
+      source: '1796790000031'
+      sourceHandle: source
+      target: '1796790000032'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1796790000032-source-1796790000033-target
+      selected: false
+      source: '1796790000032'
+      sourceHandle: source
+      target: '1796790000033'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1796790000033-source-1796790000034-target
+      selected: false
+      source: '1796790000033'
+      sourceHandle: source
+      target: '1796790000034'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1796790000035-source-1796790000036-target
+      selected: false
+      source: '1796790000035'
+      sourceHandle: source
+      target: '1796790000036'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: template-transform
+      id: 1796790000034-false-1796790000037-target
+      selected: false
+      source: '1796790000034'
+      sourceHandle: 'false'
+      target: '1796790000037'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template-transform
+        targetType: variable-aggregator
+      id: 1796790000037-source-1796790000040-target
+      selected: false
+      source: '1796790000037'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: llm
+      id: 1796790000004-cls_general-1796786154693-target
+      selected: false
+      source: '1796790000004'
+      sourceHandle: cls_general
+      target: '1796786154693'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: variable-aggregator
+      id: 1796786154693-source-1796790000040-target
+      selected: false
+      source: '1796786154693'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+      id: 1796790000001-source-1796783746509-target
+      selected: false
+      source: '1796790000001'
+      sourceHandle: source
+      target: '1796783746509'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: 1796790000040-source-1796790000001-target
+      selected: false
+      source: '1796790000040'
+      sourceHandle: source
+      target: '1796790000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+      id: 1796790000034-can_create_true-1796790000041-target
+      source: '1796790000034'
+      sourceHandle: can_create_true
+      target: '1796790000041'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: if-else
+      id: 1796790000041-source-1796790000042-target
+      source: '1796790000041'
+      sourceHandle: source
+      target: '1796790000042'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+      id: 1796790000042-can_create_true-1796790000035-target
+      source: '1796790000042'
+      sourceHandle: can_create_true
+      target: '1796790000035'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1796790000042-false-1796790000043-target
+      source: '1796790000042'
+      sourceHandle: 'false'
+      target: '1796790000043'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1796790000043-source-1796790000040-target
+      source: '1796790000043'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: variable-aggregator
+      id: 1796790000044-source-1796790000040-target
+      source: '1796790000044'
+      sourceHandle: source
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1796790000036-source-1796790000045-target
+      source: '1796790000036'
+      sourceHandle: source
+      target: '1796790000045'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+      id: 1796790000045-success_true-1796790000044-target
+      source: '1796790000045'
+      sourceHandle: success_true
+      target: '1796790000044'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: 1796790000045-false-1796790000040-target
+      source: '1796790000045'
+      sourceHandle: 'false'
+      target: '1796790000040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        config: {}
+        desc: 当机器人所在的群聊收到消息时激活，提供消息内容和发送者信息。
+        event_description: 当机器人所在的群聊收到消息时激活，提供消息内容和发送者信息。
+        event_label: 收到消息
+        event_name: message_receive_v1
+        event_parameters: {}
+        is_team_authorization: false
+        meta:
+          version: '1.0'
+        output_schema:
+          properties:
+            chat_id:
+              description: Chat where message was sent
+              type: string
+            chat_type:
+              description: Type of chat (group or P2P)
+              type: string
+            content:
+              description: Message content
+              type: string
+            create_time:
+              description: Message creation timestamp
+              type: string
+            mentions:
+              description: List of mentioned users or bots
+              items:
+                properties:
+                  id:
+                    properties:
+                      open_id:
+                        type: string
+                      union_id:
+                        type: string
+                      user_id:
+                        type: string
+                    type: object
+                  key:
+                    type: string
+                  name:
+                    type: string
+                  tenant_key:
+                    type: string
+                type: object
+              type: array
+            message_id:
+              description: Unique message identifier
+              type: string
+            message_type:
+              description: Type of message content
+              type: string
+            parent_id:
+              description: Parent message ID for threaded replies
+              type: string
+            root_id:
+              description: Root message ID if this is a reply
+              type: string
+            sender_id:
+              description: ID of the message sender
+              properties:
+                open_id:
+                  type: string
+                union_id:
+                  type: string
+                user_id:
+                  type: string
+              type: object
+            sender_type:
+              description: Type of sender (user or bot)
+              type: string
+            tenant_key:
+              description: Tenant key of the sender
+              type: string
+            update_time:
+              description: Message update timestamp
+              type: string
+          type: object
+        parameters_schema: []
+        plugin_id: langgenius/lark_trigger
+        plugin_unique_identifier: langgenius/lark_trigger:0.1.2@a29fc76bb437fc1ec8c2a337fa8dcc37846ecc5397542bbbaf9f2b93cb1b1718
+        provider_id: langgenius/lark_trigger/lark_trigger
+        provider_name: langgenius/lark_trigger/lark_trigger
+        provider_type: trigger
+        selected: false
+        subscription_id: 4e20d827-9e6e-4c85-99c4-5a374314b7fb
+        title: 收到消息
+        type: trigger-plugin
+      height: 129
+      id: '1796782351610'
+      position:
+        x: 0
+        y: 340.1
+      positionAbsolute:
+        x: 0
+        y: 340.1
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef _extract_post_text(obj) -> str:\n \
+          \   \"\"\"Extract plain text from Lark rich-text (post) content.\"\"\"\n\
+          \    if not isinstance(obj, dict):\n        return \"\"\n    body = obj\n\
+          \    if \"content\" not in body:\n        for lang_key in (\"zh_cn\", \"\
+          en_us\", \"ja_jp\"):\n            if isinstance(body.get(lang_key), dict):\n\
+          \                body = body[lang_key]\n                break\n        else:\n\
+          \            for val in body.values():\n                if isinstance(val,\
+          \ dict) and \"content\" in val:\n                    body = val\n      \
+          \              break\n    parts = []\n    title = body.get(\"title\")\n\
+          \    if isinstance(title, str) and title.strip():\n        parts.append(title.strip())\n\
+          \    lines = body.get(\"content\")\n    if isinstance(lines, list):\n  \
+          \      for line in lines:\n            if not isinstance(line, list):\n\
+          \                continue\n            line_parts = []\n            for\
+          \ elem in line:\n                if not isinstance(elem, dict):\n      \
+          \              continue\n                tag = elem.get(\"tag\")\n     \
+          \           if tag in (\"text\", \"a\"):\n                    t = elem.get(\"\
+          text\") or elem.get(\"href\") or \"\"\n                    if t:\n     \
+          \                   line_parts.append(str(t))\n                elif tag\
+          \ == \"at\":\n                    uname = elem.get(\"user_name\") or \"\"\
+          \n                    uid = elem.get(\"user_id\") or \"\"\n            \
+          \        if uname:\n                        line_parts.append(f\"@{uname}\"\
+          )\n                    elif uid:\n                        line_parts.append(f\"\
+          @{uid}\")\n                elif tag == \"img\":\n                    line_parts.append(\"\
+          [图片]\")\n                elif tag == \"media\":\n                    line_parts.append(\"\
+          [视频]\")\n                elif tag == \"code_block\":\n                 \
+          \   code = elem.get(\"text\") or \"\"\n                    if code:\n  \
+          \                      line_parts.append(str(code))\n            joined\
+          \ = \"\".join(line_parts).strip()\n            if joined:\n            \
+          \    parts.append(joined)\n    return \"\\n\".join(parts).strip()\n\n\n\
+          def main(content, message_type, chat_type, sender_type, sender_id, mentions,\
+          \ bot_open_id) -> dict:\n    msg_type = str(message_type or \"\").strip()\n\
+          \    c_type = str(chat_type or \"\").strip().lower()\n    s_type = str(sender_type\
+          \ or \"\").strip().lower()\n    target_bot_open_id = str(bot_open_id or\
+          \ \"\").strip()\n\n    if isinstance(sender_id, str):\n        try:\n  \
+          \          sender_id = json.loads(sender_id)\n        except Exception:\n\
+          \            sender_id = {}\n    if not isinstance(sender_id, dict):\n \
+          \       sender_id = {}\n    sender_open_id = str(sender_id.get(\"open_id\"\
+          ) or \"\").strip()\n\n    if isinstance(mentions, str):\n        try:\n\
+          \            mentions = json.loads(mentions)\n        except Exception:\n\
+          \            mentions = []\n    if not isinstance(mentions, list):\n   \
+          \     mentions = []\n\n    is_group = \"true\" if c_type == \"group\" else\
+          \ \"false\"\n\n    # 1. 防回环：忽略机器人/应用自身发出的消息\n    if s_type and s_type !=\
+          \ \"user\":\n        return {\n            \"should_reply\": \"false\",\n\
+          \            \"ignore_reason\": f\"non_user_sender:{s_type}\",\n       \
+          \     \"text\": \"\",\n            \"raw_text\": \"\",\n            \"message_type\"\
+          : msg_type,\n            \"sender_open_id\": sender_open_id,\n         \
+          \   \"is_group\": is_group,\n        }\n\n    # 2. 群聊精确校验是否 @ 了当前机器人\n \
+          \   bot_mention_keys = set()\n    other_mentions = {}\n    bot_mentioned\
+          \ = False\n\n    for m in mentions:\n        if not isinstance(m, dict):\n\
+          \            continue\n        m_key = str(m.get(\"key\") or \"\").strip()\n\
+          \        m_name = str(m.get(\"name\") or \"\").strip()\n        m_id = m.get(\"\
+          id\")\n        if isinstance(m_id, dict):\n            m_open_id = str(m_id.get(\"\
+          open_id\") or \"\").strip()\n            m_user_id = str(m_id.get(\"user_id\"\
+          ) or \"\").strip()\n        else:\n            m_open_id = str(m_id or \"\
+          \").strip()\n            m_user_id = \"\"\n\n        is_bot = False\n  \
+          \      if target_bot_open_id:\n            is_bot = (m_open_id == target_bot_open_id)\n\
+          \        else:\n            # 未配置 bot_open_id 时，按 Lark 机器人特征（无 user_id）兜底识别\n\
+          \            is_bot = bool(m_open_id and not m_user_id)\n\n        if is_bot:\n\
+          \            bot_mentioned = True\n            if m_key:\n             \
+          \   bot_mention_keys.add(m_key)\n        else:\n            if m_key:\n\
+          \                other_mentions[m_key] = f\"@{m_name}\" if m_name else \"\
+          \"\n\n    if c_type == \"group\" and not bot_mentioned:\n        return\
+          \ {\n            \"should_reply\": \"false\",\n            \"ignore_reason\"\
+          : \"group_message_without_bot_mention\",\n            \"text\": \"\",\n\
+          \            \"raw_text\": \"\",\n            \"message_type\": msg_type,\n\
+          \            \"sender_open_id\": sender_open_id,\n            \"is_group\"\
+          : is_group,\n        }\n\n    # 3. 解析消息正文（兼容 text、post 及非文本消息）\n    raw\
+          \ = str(content or \"\").strip()\n    obj = None\n    try:\n        obj\
+          \ = json.loads(raw)\n    except Exception:\n        obj = None\n\n    text\
+          \ = \"\"\n    if msg_type == \"post\" and isinstance(obj, dict):\n     \
+          \   text = _extract_post_text(obj)\n    elif isinstance(obj, dict):\n  \
+          \      if isinstance(obj.get(\"text\"), str):\n            text = obj[\"\
+          text\"]\n        elif msg_type in (\"image\", \"file\", \"audio\", \"media\"\
+          , \"sticker\"):\n            text = f\"[非文本消息:{msg_type}]\"\n        else:\n\
+          \            text = raw\n    elif isinstance(obj, str):\n        text =\
+          \ obj\n    else:\n        text = raw\n\n    # 4. 移除本机器人的 @_user_N 占位符，将其他人的占位符还原为\
+          \ @姓名\n    for k in bot_mention_keys:\n        text = text.replace(k, \"\
+          \ \")\n    for k, replacement in other_mentions.items():\n        text =\
+          \ text.replace(k, replacement)\n    text = re.sub(r\"@_user_\\d+\", \" \"\
+          , text)\n    text = re.sub(r\"[ \\t]+\", \" \", text)\n    text = re.sub(r\"\
+          \\n{3,}\", \"\\n\\n\", text).strip()\n\n    raw_text = text\n    # 如果用户仅\
+          \ @机器人 而未输入内容，默认引导回复功能菜单\n    if not text:\n        text = \"请问你有哪些功能？\"\
+          \n\n    return {\n        \"should_reply\": \"true\",\n        \"ignore_reason\"\
+          : \"\",\n        \"text\": text,\n        \"raw_text\": raw_text,\n    \
+          \    \"message_type\": msg_type,\n        \"sender_open_id\": sender_open_id,\n\
+          \        \"is_group\": is_group,\n    }\n"
+        code_language: python3
+        desc: 防回环、群聊精确 @机器人校验、解析 text/post 正文并清理占位符
+        outputs:
+          ignore_reason:
+            children: null
+            type: string
+          is_group:
+            children: null
+            type: string
+          message_type:
+            children: null
+            type: string
+          raw_text:
+            children: null
+            type: string
+          sender_open_id:
+            children: null
+            type: string
+          should_reply:
+            children: null
+            type: string
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 解析与过滤 Lark 消息
+        type: code
+        variables:
+        - value_selector:
+          - '1796782351610'
+          - content
+          variable: content
+        - value_selector:
+          - '1796782351610'
+          - message_type
+          variable: message_type
+        - value_selector:
+          - '1796782351610'
+          - chat_type
+          variable: chat_type
+        - value_selector:
+          - '1796782351610'
+          - sender_type
+          variable: sender_type
+        - value_selector:
+          - '1796782351610'
+          - sender_id
+          variable: sender_id
+        - value_selector:
+          - '1796782351610'
+          - mentions
+          variable: mentions
+        - value_selector:
+          - env
+          - bot_open_id
+          variable: bot_open_id
+      height: 96
+      id: '1796790000002'
+      position:
+        x: 342
+        y: 356.6
+      positionAbsolute:
+        x: 342
+        y: 356.6
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: should_reply_true
+          conditions:
+          - comparison_operator: is
+            id: cond-should-reply-true
+            value: 'true'
+            varType: string
+            variable_selector:
+            - '1796790000002'
+            - should_reply
+          logical_operator: and
+        desc: 仅响应群内 @本机器人 或单聊用户消息；普通群消息与机器人自身消息静默忽略
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        title: 判断是否需要响应
+        type: if-else
+        version: '2'
+      height: 208
+      id: '1796790000003'
+      position:
+        x: 684
+        y: 300.6
+      positionAbsolute:
+        x: 684
+        y: 300.6
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        classes:
+        - id: cls_capability
+          name: 功能介绍与使用帮助：询问机器人有哪些功能、怎么使用、你是谁、能帮什么忙，或仅打招呼未提出具体问题
+        - id: cls_tech_qa
+          name: 技术问题与产品咨询：询问产品使用、API接口、鉴权签名、配置方法、报错原因、网络/CDN/专线/VPN故障排查等技术问题
+        - id: cls_create_ticket
+          name: 创建工单与人工报障：明确要求创建/提交/发起工单、把群聊讨论的问题建单、报障转运维工程师跟进
+        - id: cls_general
+          name: 其他日常对话与通用请求：礼貌致谢、闲聊或无法明确归入以上三类的常规消息
+        desc: 分流至：功能介绍 / 技术知识库问答 / 群历史分析建工单 / 通用回复
+        instruction: "你负责把客户在群聊或私聊中 @ 机器人的消息精准分流到最合适的处理分支。\n\n判别规则（按优先级）：\n1. 如果客户明确要求「创建工单」「提交工单」「建个单」「提个单」「报障」「把上面的问题提给运维」「转人工建单」等，归为【创建工单与人工报障】。\n\
+          \   - 注意：如果客户只是咨询技术问题或报错排查方法，并未明确提出要创建/提交工单，不要归为此类。\n2. 如果客户询问「你有哪些功能」「你能干嘛」「怎么用」「你是谁」「帮助」「help」，或者只打了招呼/发了空消息，归为【功能介绍与使用帮助】。\n\
+          3. 如果客户询问 产品使用、技术配置、API 接口路径/参数/签名鉴权、报错原因、CDN/专线/VPN/云存储/网络故障排查等技术问题，归为【技术问题与产品咨询】。\n\
+          4. 其余日常感谢、闲聊或非技术通用对话，归为【其他日常对话与通用请求】。"
+        model:
+          completion_params:
+            temperature: 0
+            thinking: false
+          mode: chat
+          name: claude-haiku-5-5
+          provider: langgenius/anthropic/anthropic
+        query_variable_selector:
+        - '1796790000002'
+        - text
+        selected: false
+        title: 客户意图识别
+        type: question-classifier
+        vision:
+          enabled: false
+      height: 306
+      id: '1796790000004'
+      position:
+        x: 1026
+        y: 251.60000000000002
+      positionAbsolute:
+        x: 1026
+        y: 251.60000000000002
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(bot_name, raw_text) -> dict:\n    name = str(bot_name or \"\
+          智能助手\").strip() or \"智能助手\"\n    greeting = \"您好！\"\
+          \ if str(raw_text or \"\").strip() else \"您好，请问有什么可以帮您？\"\n\n    reply =\
+          \ f\"\"\"{greeting}我是 **{name}**。\n\n**我能帮您做什么**\n\n- **技术问题**：描述现象或报错，我检索知识库并附参考文档。\n\
+          \    \n        例：`融合CDN API怎么签名鉴权？`\n        例：`融合CDN怎么获取域名用量?`\n\n- **创建工单**：需要工程师介入时，我自动汇总群聊记录提交工单。\
+          \    \n        \n        例：`把刚才的报错创建成紧急工单`\n        例：`我在创建域名时报证书错误，创建工单`\n\
+          - **常规咨询**：产品功能与使用方法，直接问即可。\n\n直接 @我 说出需求就好。知识库没有答案时，我会引导您创建工单。\"\"\"\n\
+          \    return {\"reply\": reply}\n"
+        code_language: python3
+        desc: 直出内置功能清单，Markdown 富文本排版，零模型调用
+        outputs:
+          reply:
+            children: null
+            type: string
+        selected: false
+        title: 生成内置功能介绍
+        type: code
+        variables:
+        - value_selector:
+          - env
+          - bot_name
+          variable: bot_name
+        - value_selector:
+          - '1796790000002'
+          - raw_text
+          variable: raw_text
+      height: 96
+      id: '1796790000010'
+      position:
+        x: 2414
+        y: 311.6833333333333
+      positionAbsolute:
+        x: 2414
+        y: 311.6833333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: __TOOL_ERROR__
+        - key: json
+          type: array[object]
+          value: []
+        desc: 调用 知识库 public_search 检索技术文档原文证据
+        error_strategy: default-value
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: query
+            ja_JP: query
+            pt_BR: query
+            zh_Hans: query
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: query
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: knowledgeBaseIds
+            ja_JP: knowledgeBaseIds
+            pt_BR: knowledgeBaseIds
+            zh_Hans: knowledgeBaseIds
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: knowledgeBaseIds
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: topK
+            ja_JP: topK
+            pt_BR: topK
+            zh_Hans: topK
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: topK
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: minScore
+            ja_JP: minScore
+            pt_BR: minScore
+            zh_Hans: minScore
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: minScore
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: includeRetrievalTrace
+            ja_JP: includeRetrievalTrace
+            pt_BR: includeRetrievalTrace
+            zh_Hans: includeRetrievalTrace
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: includeRetrievalTrace
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        params:
+          includeRetrievalTrace: ''
+          knowledgeBaseIds: ''
+          minScore: ''
+          query: ''
+          topK: ''
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_icon_dark: ''
+        provider_id: 44d8ed5f-d436-41d5-9d33-3b30a3031bd7
+        provider_name: Rag知识库
+        provider_show_name: Rag知识库
+        provider_type: api
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 检索知识库
+        tool_configurations: {}
+        tool_description: 'Return source passages for a query without generating an
+          answer. Each result is one matched chunk with its raw reranker score (rerankScore)
+          and the neighbouring chunks retrieval added (context). relevance is matched,
+          no_match (the best rerankScore is below minScore, so results is empty: the
+          authorized knowledge bases hold no answer) or unscored (no reranker ran,
+          so judge relevance yourself). topK (1-50) is also the maximum number of
+          results; fewer come back when the token limit in usage.limits is reached
+          (usage.truncated).'
+        tool_label: public_search
+        tool_name: public_search
+        tool_node_version: '2'
+        tool_parameters:
+          query:
+            type: mixed
+            value: '{{#1796790000002.text#}}'
+        type: tool
+      height: 161
+      id: '1796790000020'
+      position:
+        x: 2072
+        y: 148.68333333333325
+      positionAbsolute:
+        x: 2072
+        y: 148.68333333333325
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(kb_json, kb_text, error_message) -> dict:\n\
+          \    err = str(error_message or \"\").strip()\n    raw_text = str(kb_text\
+          \ or \"\").strip()\n\n    if err or raw_text == \"__TOOL_ERROR__\":\n  \
+          \      return {\n            \"status\": \"error\",\n            \"hit_count\"\
+          : 0,\n            \"context_text\": \"\",\n            \"sources\": \"\"\
+          ,\n            \"kb_names\": \"\",\n        }\n\n    payload = None\n  \
+          \  if isinstance(kb_json, list) and kb_json:\n        if isinstance(kb_json[0],\
+          \ dict):\n            payload = kb_json[0]\n    elif isinstance(kb_json,\
+          \ dict):\n        payload = kb_json\n\n    if payload is None and raw_text:\n\
+          \        try:\n            parsed = json.loads(raw_text)\n            if\
+          \ isinstance(parsed, dict):\n                payload = parsed\n        except\
+          \ Exception:\n            payload = None\n\n    if not isinstance(payload,\
+          \ dict):\n        return {\n            \"status\": \"error\",\n       \
+          \     \"hit_count\": 0,\n            \"context_text\": \"\",\n         \
+          \   \"sources\": \"\",\n            \"kb_names\": \"\",\n        }\n\n \
+          \   kbs = payload.get(\"knowledgeBases\") or []\n    kb_names_list = [\n\
+          \        str(k.get(\"name\")).strip()\n        for k in kbs\n        if\
+          \ isinstance(k, dict) and k.get(\"name\")\n    ]\n    kb_names = \"、\".join(kb_names_list)\
+          \ if kb_names_list else \"默认知识库\"\n\n    relevance = str(payload.get(\"\
+          relevance\") or \"\").strip().lower()\n    results = payload.get(\"results\"\
+          ) or []\n    if not isinstance(results, list):\n        results = []\n\n\
+          \    if relevance == \"no_match\" or len(results) == 0:\n        return\
+          \ {\n            \"status\": \"no_match\",\n            \"hit_count\": 0,\n\
+          \            \"context_text\": \"\",\n            \"sources\": \"\",\n \
+          \           \"kb_names\": kb_names,\n        }\n\n    chunks = []\n    source_set\
+          \ = []\n    total_chars = 0\n    max_total_chars = 9500\n\n    for idx,\
+          \ item in enumerate(results[:6], start=1):\n        if not isinstance(item,\
+          \ dict):\n            continue\n        file_name = str(item.get(\"fileName\"\
+          ) or \"未知文档\").strip()\n        headings = item.get(\"headings\") or []\n\
+          \        heading_str = \" > \".join(str(h).strip() for h in headings if\
+          \ str(h).strip())\n        score = item.get(\"rerankScore\")\n        score_str\
+          \ = f\"{float(score):.3f}\" if isinstance(score, (int, float)) else \"N/A\"\
+          \n        body_text = str(item.get(\"text\") or \"\").strip()\n\n      \
+          \  neighbors = item.get(\"context\") or []\n        extra_texts = []\n \
+          \       if isinstance(neighbors, list):\n            for n in neighbors[:2]:\n\
+          \                if isinstance(n, dict) and n.get(\"text\"):\n         \
+          \           extra_texts.append(str(n.get(\"text\")).strip())\n         \
+          \       elif isinstance(n, str) and n.strip():\n                    extra_texts.append(n.strip())\n\
+          \n        if file_name and file_name not in source_set:\n            source_set.append(file_name)\n\
+          \n        header = f\"[证据 {idx}] 文档：{file_name}\"\n        if heading_str:\n\
+          \            header += f\" | 章节：{heading_str}\"\n        header += f\" |\
+          \ 相关度：{score_str}\"\n\n        block = header + \"\\n\" + body_text\n  \
+          \      if extra_texts:\n            block += \"\\n[相邻上下文]\\n\" + \"\\n\"\
+          .join(extra_texts)\n\n        if total_chars + len(block) > max_total_chars:\n\
+          \            remaining = max_total_chars - total_chars\n            if remaining\
+          \ > 200:\n                chunks.append(block[:remaining] + \"...(已截断)\"\
+          )\n            break\n        chunks.append(block)\n        total_chars\
+          \ += len(block)\n\n    sources = \"、\".join(f\"《{s}》\" for s in source_set)\n\
+          \    return {\n        \"status\": \"matched\",\n        \"hit_count\":\
+          \ len(chunks),\n        \"context_text\": \"\\n\\n---\\n\\n\".join(chunks),\n\
+          \        \"sources\": sources,\n        \"kb_names\": kb_names,\n    }\n"
+        code_language: python3
+        desc: 提取高相关度文档片段与来源清单，兼容无命中与服务异常
+        outputs:
+          context_text:
+            children: null
+            type: string
+          hit_count:
+            children: null
+            type: number
+          kb_names:
+            children: null
+            type: string
+          sources:
+            children: null
+            type: string
+          status:
+            children: null
+            type: string
+        selected: false
+        title: 整理知识库检索结果
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000020'
+          - json
+          variable: kb_json
+        - value_selector:
+          - '1796790000020'
+          - text
+          variable: kb_text
+        - value_selector:
+          - '1796790000020'
+          - error_message
+          variable: error_message
+      height: 96
+      id: '1796790000021'
+      position:
+        x: 2414
+        y: 181.18333333333325
+      positionAbsolute:
+        x: 2414
+        y: 181.18333333333325
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 严格依据检索原文回答技术问题并附文档来源，未命中时引导建单
+        model:
+          completion_params:
+            temperature: 0.2
+            thinking: false
+          mode: chat
+          name: claude-haiku-5-5
+          provider: langgenius/anthropic/anthropic
+        prompt_template:
+        - id: f306cc84-5e6e-4770-b19e-b45876f5f170
+          role: system
+          text: "你是 {{#env.bot_name#}}，客户技术支持智能助手。\n\n请严格根据【知识库检索结果】回答客户的【技术问题】，并遵守以下原则：\n\
+            1. **严格忠实于证据（零编造）**：\n   - 仅依据检索到的知识库原文作答，绝不编造接口路径、请求参数、签名算法、错误码、配置项或\
+            \ SLA 承诺。\n2. **分场景作答**：\n   - 当「检索状态」为 `matched` 且证据与用户问题相关时：\n     *\
+            \ 直接给出清晰、有条理的技术解答（关键接口地址、方法、核心参数、步骤保持准确无误）。\n     * 在回复末尾另起一行注明：`参考文档：{{#1796790000021.sources#}}`。\n\
+            \     * 最后附一句简短提示：「如按以上步骤排查后仍有问题，可直接 @我 发送「创建工单」，我将自动汇总群聊记录提交运维跟进。」\n\
+            \   - 当「检索状态」为 `no_match`，或检索结果与用户问题明显无关时：\n     * 坦诚说明「在当前已授权知识库（{{#1796790000021.kb_names#}}）中暂未找到与该问题直接匹配的技术文档」。\n\
+            \     * 可简短提供 2~3 条通用排查方向（明确标注为“通用排查建议”）。\n     * 附上兜底引导：{{#env.human_support_contact#}}\n\
+            \   - 当「检索状态」为 `error` 时：\n     * 礼貌告知「知识库检索服务暂时波动，未能查询到最新文档」。\n     *\
+            \ 引导客户稍后重试，或直接 @我 发送「创建工单」由运维工程师接入处理。\n3. **Lark 富文本排版要求**（回复会以 Markdown\
+            \ 富文本渲染，请充分利用）：\n   - 用 `**小标题**` 分段，例如 `**一、主要定位**`、`**二、核心架构**`；不要使用\
+            \ `#` 标题，Lark 不支持。\n   - 列表统一用 `- ` 或 `1. `，每项独占一行；**不要输出 Markdown 表格**，Lark\
+            \ 不支持，请改用列表或「参数名：说明」的形式。\n   - 接口路径、参数名、错误码、配置项用反引号包裹，例如 `/api/cdn/user/billing/flow`、`POST`、`401`。\n\
+            \   - 代码或签名示例用三反引号代码块，并标注语言。\n   - 加粗时 `**` 必须紧贴文字，中间不要留空格。\n   - 使用简体中文、语气专业礼貌，内容精炼清晰，控制在\
+            \ 600 字以内（必要的代码/参数说明除外）。"
+        - id: 83770e27-342b-4ca4-8834-e3f2ff7acaef
+          role: user
+          text: '【用户问题】
+
+            {{#1796790000002.text#}}
+
+
+            【检索状态】{{#1796790000021.status#}}
+
+            【已检索知识库】{{#1796790000021.kb_names#}}
+
+            【命中条数】{{#1796790000021.hit_count#}}
+
+            【参考文档】{{#1796790000021.sources#}}
+
+
+            【知识库原文证据】
+
+            {{#1796790000021.context_text#}}'
+        selected: false
+        title: 知识库技术问答生成
+        type: llm
+        vision:
+          enabled: false
+      height: 132
+      id: '1796790000022'
+      position:
+        x: 2776
+        y: 383.8166666666666
+      positionAbsolute:
+        x: 2776
+        y: 383.8166666666666
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: __TOOL_ERROR__
+        - key: json
+          type: array[object]
+          value: []
+        desc: 获取当前会话最近 30 条消息；若权限未开或接口异常则安全降级
+        error_strategy: default-value
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The ID of the group chat or single chat. Refer to the group ID
+              description for how to obtain it. https://open.larkoffice.com/document/server-docs/group/chat/chat-id-description
+            ja_JP: グループチャットまたは個別チャットの ID。取得方法はグループ ID の説明を参照してください。https://open.larkoffice.com/document/server-docs/group/chat/chat-id-description
+            pt_BR: The ID of the group chat or single chat. Refer to the group ID
+              description for how to obtain it. https://open.larkoffice.com/document/server-docs/group/chat/chat-id-description
+            zh_Hans: 群聊或单聊的 ID，获取方式参见群 ID 说明。https://open.larkoffice.com/document/server-docs/group/chat/chat-id-description
+          input_schema: null
+          label:
+            en_US: Container Id
+            ja_JP: コンテナ ID
+            pt_BR: Container Id
+            zh_Hans: 群聊或单聊的 ID
+          llm_description: 群聊或单聊的 ID，获取方式参见群 ID 说明。https://open.larkoffice.com/document/server-docs/group/chat/chat-id-description
+          max: null
+          min: null
+          multiple: false
+          name: container_id
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The start time for querying historical messages, formatted as "2006-01-02
+              15:04:05".
+            ja_JP: 履歴メッセージを取得する開始日時。形式："2006-01-02 15:04:05"。
+            pt_BR: The start time for querying historical messages, formatted as "2006-01-02
+              15:04:05".
+            zh_Hans: 待查询历史信息的起始时间，格式为 "2006-01-02 15:04:05"。
+          input_schema: null
+          label:
+            en_US: Start Time
+            ja_JP: 開始日時
+            pt_BR: Start Time
+            zh_Hans: 起始时间
+          llm_description: 待查询历史信息的起始时间，格式为 "2006-01-02 15:04:05"。
+          max: null
+          min: null
+          multiple: false
+          name: start_time
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The end time for querying historical messages, formatted as "2006-01-02
+              15:04:05".
+            ja_JP: 履歴メッセージを取得する終了日時。形式："2006-01-02 15:04:05"。
+            pt_BR: The end time for querying historical messages, formatted as "2006-01-02
+              15:04:05".
+            zh_Hans: 待查询历史信息的结束时间，格式为 "2006-01-02 15:04:05"。
+          input_schema: null
+          label:
+            en_US: End Time
+            ja_JP: 終了日時
+            pt_BR: End Time
+            zh_Hans: 结束时间
+          llm_description: 待查询历史信息的结束时间，格式为 "2006-01-02 15:04:05"。
+          max: null
+          min: null
+          multiple: false
+          name: end_time
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: ByCreateTimeAsc
+          form: form
+          human_description:
+            en_US: 'The message sorting method. Optional values are ByCreateTimeAsc:
+              sorted in ascending order by message creation time; ByCreateTimeDesc:
+              sorted in descending order by message creation time. The default value
+              is ByCreateTimeAsc. Note: When using page_token for pagination requests,
+              the sorting method (sort_type) is consistent with the first request
+              and cannot be changed midway.
+
+              '
+            ja_JP: メッセージの並べ替え方法。指定可能な値は ByCreateTimeAsc（メッセージ作成日時の昇順）、ByCreateTimeDesc（メッセージ作成日時の降順）で、デフォルト値は
+              ByCreateTimeAsc です。注意：page_token を使ってページングする場合、並べ替え方法（sort_type）は最初のリクエストと同じになり、途中で変更することはできません。
+            pt_BR: 'The message sorting method. Optional values are ByCreateTimeAsc:
+              sorted in ascending order by message creation time; ByCreateTimeDesc:
+              sorted in descending order by message creation time. The default value
+              is ByCreateTimeAsc. Note: When using page_token for pagination requests,
+              the sorting method (sort_type) is consistent with the first request
+              and cannot be changed midway.
+
+              '
+            zh_Hans: '消息排序方式，可选值有 ByCreateTimeAsc：按消息创建时间升序排列；ByCreateTimeDesc：按消息创建时间降序排列。默认值为：ByCreateTimeAsc。注意：使用
+              page_token 分页请求时，排序方式（sort_type）均与第一次请求一致，不支持中途改换排序方式。
+
+              '
+          input_schema: null
+          label:
+            en_US: Sort Type
+            ja_JP: 並べ替え方法
+            pt_BR: Sort Type
+            zh_Hans: 排序方式
+          llm_description: 消息排序方式，可选值有 ByCreateTimeAsc：按消息创建时间升序排列；ByCreateTimeDesc：按消息创建时间降序排列。默认值为：ByCreateTimeAsc。注意：使用
+            page_token 分页请求时，排序方式（sort_type）均与第一次请求一致，不支持中途改换排序方式。
+          max: null
+          min: null
+          multiple: false
+          name: sort_type
+          options:
+          - icon: ''
+            label:
+              en_US: ByCreateTimeAsc
+              ja_JP: ByCreateTimeAsc
+              pt_BR: ByCreateTimeAsc
+              zh_Hans: ByCreateTimeAsc
+            value: ByCreateTimeAsc
+          - icon: ''
+            label:
+              en_US: ByCreateTimeDesc
+              ja_JP: ByCreateTimeDesc
+              pt_BR: ByCreateTimeDesc
+              zh_Hans: ByCreateTimeDesc
+            value: ByCreateTimeDesc
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: 20
+          form: form
+          human_description:
+            en_US: The page size, i.e., the number of data entries returned in a single
+              request. The default value is 20, and the value range is [1,50].
+            ja_JP: ページサイズ（1 回のリクエストで返されるデータ件数）。デフォルト値は 20、指定範囲は [1,50] です。
+            pt_BR: The page size, i.e., the number of data entries returned in a single
+              request. The default value is 20, and the value range is [1,50].
+            zh_Hans: 分页大小，即单次请求所返回的数据条目数。默认值为 20，取值范围为 [1,50]。
+          input_schema: null
+          label:
+            en_US: Page Size
+            ja_JP: ページサイズ
+            pt_BR: Page Size
+            zh_Hans: 分页大小
+          llm_description: 分页大小，即单次请求所返回的数据条目数。默认值为 20，取值范围为 [1,50]。
+          max: null
+          min: null
+          multiple: false
+          name: page_size
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The pagination token. Leave it blank for the first request, indicating
+              to start traversing from the beginning; when the pagination query result
+              has more items, a new page_token will be returned simultaneously, which
+              can be used to obtain the query result in the next traversal.
+            ja_JP: ページトークン。最初のリクエストでは空欄にすると先頭から取得します。ページング結果にさらに項目がある場合は新しい page_token
+              が同時に返され、次の取得でクエリ結果を得るために使用できます。
+            pt_BR: The pagination token. Leave it blank for the first request, indicating
+              to start traversing from the beginning; when the pagination query result
+              has more items, a new page_token will be returned simultaneously, which
+              can be used to obtain the query result in the next traversal.
+            zh_Hans: 分页标记，第一次请求不填，表示从头开始遍历；分页查询结果还有更多项时会同时返回新的 page_token，下次遍历可采用该
+              page_token 获取查询结果。
+          input_schema: null
+          label:
+            en_US: Page Token
+            ja_JP: ページトークン
+            pt_BR: Page Token
+            zh_Hans: 分页标记
+          llm_description: 分页标记，第一次请求不填，表示从头开始遍历；分页查询结果还有更多项时会同时返回新的 page_token，下次遍历可采用该
+            page_token 获取查询结果。
+          max: null
+          min: null
+          multiple: false
+          name: page_token
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          container_id: ''
+          end_time: ''
+          page_size: ''
+          page_token: ''
+          sort_type: ''
+          start_time: ''
+        plugin_id: langgenius/lark_message_and_group
+        plugin_unique_identifier: langgenius/lark_message_and_group:1.0.0@b46efe69ac4d23ea94d9d616c48108a4d2a35b19e0853eff21be0015e731347d
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=d791c0394b38faaaf45669c2f428aede56804b784ac9a41c574f78a80aaf01da.svg
+        provider_icon_dark: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=c1484c30b7df0c290b19fb885b2247a4c0c0f0f0be6ece8c79784490e3964d10.svg
+        provider_id: langgenius/lark_message_and_group/lark_message_and_group
+        provider_name: langgenius/lark_message_and_group/lark_message_and_group
+        provider_show_name: Lark 消息和群组
+        provider_type: builtin
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 拉取群聊历史消息
+        tool_configurations:
+          page_size:
+            type: constant
+            value: 30
+          sort_type:
+            type: constant
+            value: ByCreateTimeDesc
+        tool_description: 获取指定单聊、群聊的消息历史
+        tool_label: 获取指定单聊、群聊的消息历史
+        tool_name: get_chat_messages
+        tool_node_version: '2'
+        tool_parameters:
+          container_id:
+            type: mixed
+            value: '{{#1796782351610.chat_id#}}'
+        type: tool
+      height: 223
+      id: '1796790000030'
+      position:
+        x: 1388
+        y: 424.1833333333333
+      positionAbsolute:
+        x: 1388
+        y: 424.1833333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\nimport time\nfrom datetime import datetime,\
+          \ timedelta, timezone\n\n\ndef _parse_msg_body(msg_type: str, content_str:\
+          \ str, mentions) -> str:\n    raw = str(content_str or \"\").strip()\n \
+          \   obj = None\n    try:\n        obj = json.loads(raw)\n    except Exception:\n\
+          \        obj = None\n\n    text = \"\"\n    if msg_type == \"text\" and\
+          \ isinstance(obj, dict):\n        text = str(obj.get(\"text\") or \"\")\n\
+          \    elif msg_type == \"post\" and isinstance(obj, dict):\n        body\
+          \ = obj\n        if \"content\" not in body:\n            for k in (\"zh_cn\"\
+          , \"en_us\", \"ja_jp\"):\n                if isinstance(body.get(k), dict):\n\
+          \                    body = body[k]\n                    break\n       \
+          \ parts = []\n        if isinstance(body.get(\"title\"), str) and body[\"\
+          title\"].strip():\n            parts.append(body[\"title\"].strip())\n \
+          \       for line in (body.get(\"content\") or []):\n            if not isinstance(line,\
+          \ list):\n                continue\n            buf = []\n            for\
+          \ elem in line:\n                if not isinstance(elem, dict):\n      \
+          \              continue\n                tag = elem.get(\"tag\")\n     \
+          \           if tag in (\"text\", \"a\"):\n                    buf.append(str(elem.get(\"\
+          text\") or elem.get(\"href\") or \"\"))\n                elif tag == \"\
+          at\":\n                    buf.append(\"@\" + str(elem.get(\"user_name\"\
+          ) or elem.get(\"user_id\") or \"\"))\n                elif tag == \"img\"\
+          :\n                    buf.append(\"[图片]\")\n            s = \"\".join(buf).strip()\n\
+          \            if s:\n                parts.append(s)\n        text = \"\\\
+          n\".join(parts)\n    elif msg_type == \"interactive\":\n        text = \"\
+          [卡片消息]\"\n        if isinstance(obj, dict) and obj.get(\"title\"):\n   \
+          \         text = f\"[卡片消息: {obj.get('title')}]\"\n    elif msg_type in (\"\
+          image\", \"file\", \"audio\", \"media\", \"sticker\"):\n        label_map\
+          \ = {\n            \"image\": \"图片\",\n            \"file\": \"文件\",\n \
+          \           \"audio\": \"语音\",\n            \"media\": \"视频\",\n       \
+          \     \"sticker\": \"表情\",\n        }\n        fname = obj.get(\"file_name\"\
+          ) if isinstance(obj, dict) else \"\"\n        text = f\"[{label_map.get(msg_type,\
+          \ msg_type)}{': ' + fname if fname else ''}]\"\n    else:\n        text\
+          \ = raw[:300]\n\n    if isinstance(mentions, list):\n        for m in mentions:\n\
+          \            if not isinstance(m, dict):\n                continue\n   \
+          \         key = str(m.get(\"key\") or \"\")\n            name = str(m.get(\"\
+          name\") or \"\")\n            if key:\n                text = text.replace(key,\
+          \ f\"@{name}\" if name else \"\")\n\n    text = re.sub(r\"@_user_\\d+\"\
+          , \"\", text)\n    text = re.sub(r\"[ \\t]+\", \" \", text).strip()\n  \
+          \  return text\n\n\ndef _fmt_ts(ts_val) -> str:\n    try:\n        num =\
+          \ int(str(ts_val).strip())\n        if num > 10**11:\n            num =\
+          \ num // 1000\n        tz = timezone(timedelta(hours=8))\n        return\
+          \ datetime.fromtimestamp(num, tz=tz).strftime(\"%Y-%m-%d %H:%M:%S\")\n \
+          \   except Exception:\n        return \"\"\n\n\ndef main(history_json, history_text,\
+          \ error_message, current_text, chat_id, chat_type, sender_open_id) -> dict:\n\
+          \    err = str(error_message or \"\").strip()\n    raw_text = str(history_text\
+          \ or \"\").strip()\n    cur = str(current_text or \"\").strip()\n    cur_sender\
+          \ = str(sender_open_id or \"\").strip()\n\n    if err or raw_text == \"\
+          __TOOL_ERROR__\":\n        is_perm = (\"230027\" in err) or (\"im:message.group_msg\"\
+          \ in err) or (\"Lack of necessary permissions\" in err)\n        status\
+          \ = \"no_permission\" if is_perm else \"error\"\n        note = (\n    \
+          \        \"未获取到群聊历史（机器人尚缺少 Lark im:message.group_msg 权限），仅基于当前消息分析。\"\n\
+          \            if is_perm\n            else f\"拉取群聊历史失败，仅基于当前消息分析。（原因：{err[:160]}）\"\
+          \n        )\n        transcript = f\"[当前触发消息] {cur}\" if cur else \"\"\n\
+          \        return {\n            \"history_status\": status,\n           \
+          \ \"message_count\": 1 if cur else 0,\n            \"transcript\": transcript,\n\
+          \            \"history_note\": note,\n        }\n\n    payload = None\n\
+          \    if isinstance(history_json, list) and history_json and isinstance(history_json[0],\
+          \ dict):\n        payload = history_json[0]\n    elif isinstance(history_json,\
+          \ dict):\n        payload = history_json\n    elif raw_text:\n        try:\n\
+          \            parsed = json.loads(raw_text)\n            if isinstance(parsed,\
+          \ dict):\n                payload = parsed\n        except Exception:\n\
+          \            payload = None\n\n    items = payload.get(\"items\") if isinstance(payload,\
+          \ dict) else []\n    if not isinstance(items, list) or not items:\n    \
+          \    transcript = f\"[当前触发消息] {cur}\" if cur else \"\"\n        return {\n\
+          \            \"history_status\": \"empty\",\n            \"message_count\"\
+          : 1 if cur else 0,\n            \"transcript\": transcript,\n          \
+          \  \"history_note\": \"未查到近期历史消息，仅基于当前消息分析。\",\n        }\n\n    # 接口按 ByCreateTimeDesc\
+          \ 倒序返回，这里翻转为从早到晚的正序时间线\n    chronological = list(reversed(items))\n    lines\
+          \ = []\n    for item in chronological:\n        if not isinstance(item,\
+          \ dict) or item.get(\"deleted\"):\n            continue\n        msg_type\
+          \ = str(item.get(\"msg_type\") or \"text\")\n        body = item.get(\"\
+          body\") or {}\n        content_str = body.get(\"content\") if isinstance(body,\
+          \ dict) else \"\"\n        parsed_text = _parse_msg_body(msg_type, content_str,\
+          \ item.get(\"mentions\"))\n        if not parsed_text:\n            continue\n\
+          \n        sender = item.get(\"sender\") or {}\n        s_type = str(sender.get(\"\
+          sender_type\") or \"\").lower()\n        s_id = str(sender.get(\"id\") or\
+          \ \"\")\n        if s_type == \"app\":\n            role = \"机器人\"\n   \
+          \     elif cur_sender and s_id == cur_sender:\n            role = f\"当前发起人({s_id[-6:]})\"\
+          \n        else:\n            role = f\"群成员({s_id[-6:] if s_id else '未知'})\"\
+          \n\n        ts_str = _fmt_ts(item.get(\"create_time\"))\n        prefix\
+          \ = f\"[{ts_str}] {role}\" if ts_str else f\"[{role}]\"\n        lines.append(f\"\
+          {prefix}: {parsed_text[:600]}\")\n\n    # 控制总长度在 8000 字符以内，优先保留最新消息\n  \
+          \  selected = []\n    total_len = 0\n    for line in reversed(lines):\n\
+          \        if total_len + len(line) + 1 > 8000:\n            break\n     \
+          \   selected.append(line)\n        total_len += len(line) + 1\n    selected.reverse()\n\
+          \n    transcript = \"\\n\".join(selected) if selected else (f\"[当前触发消息]\
+          \ {cur}\" if cur else \"\")\n    return {\n        \"history_status\": \"\
+          ok\",\n        \"message_count\": len(selected),\n        \"transcript\"\
+          : transcript,\n        \"history_note\": f\"已获取近 {len(selected)} 条群聊历史消息。（当前时间：{datetime.fromtimestamp(int(time.time()),\
+          \ tz=timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')}）\",\n   \
+          \ }\n"
+        code_language: python3
+        desc: 按时间正序重构对话时间线，还原 @ 成员并处理无权限降级
+        outputs:
+          history_note:
+            children: null
+            type: string
+          history_status:
+            children: null
+            type: string
+          message_count:
+            children: null
+            type: number
+          transcript:
+            children: null
+            type: string
+        selected: false
+        title: 整理群聊历史上下文
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000030'
+          - json
+          variable: history_json
+        - value_selector:
+          - '1796790000030'
+          - text
+          variable: history_text
+        - value_selector:
+          - '1796790000030'
+          - error_message
+          variable: error_message
+        - value_selector:
+          - '1796790000002'
+          - text
+          variable: current_text
+        - value_selector:
+          - '1796782351610'
+          - chat_id
+          variable: chat_id
+        - value_selector:
+          - '1796782351610'
+          - chat_type
+          variable: chat_type
+        - value_selector:
+          - '1796790000002'
+          - sender_open_id
+          variable: sender_open_id
+      height: 96
+      id: '1796790000031'
+      position:
+        x: 1730
+        y: 487.6833333333333
+      positionAbsolute:
+        x: 1730
+        y: 487.6833333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 根据群聊历史提炼标题、问题描述、归属产品与优先级，判断信息是否充分
+        model:
+          completion_params:
+            temperature: 0.1
+            thinking: false
+          mode: chat
+          name: claude-haiku-5-5
+          provider: langgenius/anthropic/anthropic
+        prompt_template:
+        - id: d2e18872-a76d-43b2-9a39-79748323f746
+          role: system
+          text: "你是运维工单分析助手。\n请结合【群聊近期历史记录】和【当前触发消息】，分析客户希望提交的问题，提炼出结构化的\
+            \ VeryOps 工单参数，并**只输出一个合法 JSON 对象**（不要包含任何额外解释文字）。\n\n输出 JSON Schema：\n\
+            {\n  \"can_create\": true,\n  \"title\": \"不超过60字的清晰工单标题\",\n  \"description\"\
+            : \"面向运维工程师的结构化问题描述\",\n  \"product_id\": 12,\n  \"product_name\": \"\
+            所属产品名称\",\n  \"priority\": \"NORMAL\",\n  \"missing_info_prompt\": \"\"\
+            \n}\n\n字段判断规则：\n1. **can_create（布尔值）**：\n   - 当历史消息或当前消息中包含**具体的故障现象、技术异常、配置诉求、业务问题或操作请求**时，设为\
+            \ `true`。\n   - 如果对话中完全没有任何具体问题（例如用户仅发了「帮我建个工单」，且历史记录里也只有打招呼或空内容），设为 `false`，并在\
+            \ `missing_info_prompt` 中礼貌、简洁地引导客户补充关键信息（问题现象、影响域名/业务、报错内容、发生时间）。\n2.\
+            \ **title**：简洁精准，不超过 60 字，例如 `融合CDN账单接口调用返回401签名失败`。\n3. **description**：用清晰的纯文本分点整理，包含：\n\
+            \   - 时间规则：历史记录里形如 [2026-12-15 10:00:00] 的时间就是事件真实发生时间（已含年份）。【影响范围与时间】必须直接引用这些时间，**禁止自行猜测或改写年份**；未提及则写“群聊未明确提及”。\n\
+            \   - 【问题概要】一句话总结核心诉求\n   - 【现象与报错】如实摘录群聊中提到的域名、接口、错误码、现象（严禁虚构不存在的数据）\n\
+            \   - 【影响范围与时间】根据聊天记录提炼，未提及则写“群聊未明确提及”\n   - 【已沟通/排查信息】如群内已有排查过程或机器人前期回复，简要总结\n\
+            4. **product_id & product_name**：\n   - 优先从下方【可用产品目录】中按关键词匹配最贴合的 `id`\
+            \ 与 `name`；\n   - 若无法明确匹配或目录仅有默认项，使用默认产品 ID：{{#env.default_product_id#}}。\n\
+            5. **priority**：\n   - 仅允许 `\"NORMAL\"` 或 `\"URGENT\"`。\n   - 仅当涉及生产业务中断、大面积故障、核心服务不可用或客户明确表示“紧急/加急/P0/线上故障”时设为\
+            \ `\"URGENT\"`，其他情况一律设为 `\"NORMAL\"`。\n6. **missing_info_prompt**：\n \
+            \  - `can_create` 为 `true` 时填空字符串 `\"\"`；\n   - `can_create` 为 `false`\
+            \ 时填写给客户的友好中文回复。"
+        - id: fdb94caf-85c0-4633-b74e-6e6b08ccf587
+          role: user
+          text: '【历史消息拉取状态】{{#1796790000031.history_status#}}（{{#1796790000031.history_note#}}）
+
+            【当前会话类型】{{#1796782351610.chat_type#}}
+
+            【当前触发消息】
+
+            {{#1796790000002.text#}}
+
+
+            【群聊近期历史记录（按时间从早到晚）】
+
+            {{#1796790000031.transcript#}}
+
+
+            【可用产品目录（JSON）】
+
+            {{#env.product_catalog#}}
+
+
+            【默认产品 ID】{{#env.default_product_id#}}'
+        selected: false
+        title: 分析群聊并提取工单信息
+        type: llm
+        vision:
+          enabled: false
+      height: 132
+      id: '1796790000032'
+      position:
+        x: 2072
+        y: 469.6833333333333
+      positionAbsolute:
+        x: 2072
+        y: 469.6833333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef _extract_json(raw: str):\n    text\
+          \ = str(raw or \"\").strip()\n    if not text:\n        return None\n  \
+          \  # 去除 markdown code fence\n    fenced = re.search(r\"```(?:json)?\\s*(\\\
+          {.*?\\})\\s*```\", text, flags=re.S)\n    if fenced:\n        try:\n   \
+          \         return json.loads(fenced.group(1))\n        except Exception:\n\
+          \            pass\n    try:\n        return json.loads(text)\n    except\
+          \ Exception:\n        pass\n    start = text.find(\"{\")\n    end = text.rfind(\"\
+          }\")\n    if start != -1 and end > start:\n        try:\n            return\
+          \ json.loads(text[start : end + 1])\n        except Exception:\n       \
+          \     pass\n    return None\n\n\ndef main(llm_output, default_product_id,\
+          \ chat_id, chat_type, sender_open_id, history_status) -> dict:\n    try:\n\
+          \        fallback_pid = int(default_product_id) if default_product_id not\
+          \ in (None, \"\") else 12\n    except Exception:\n        fallback_pid =\
+          \ 12\n    if fallback_pid <= 0:\n        fallback_pid = 12\n\n    data =\
+          \ _extract_json(llm_output)\n    if not isinstance(data, dict):\n      \
+          \  return {\n            \"can_create\": \"false\",\n            \"title\"\
+          : \"\",\n            \"description\": \"\",\n            \"product_id\"\
+          : fallback_pid,\n            \"product_name\": \"AI系统\",\n            \"\
+          priority\": \"NORMAL\",\n            \"missing_info_prompt\": (\n      \
+          \          \"抱歉，我未能从当前消息中提取出完整的工单信息。\\n\"\n                \"请补充说明：1) 具体问题现象/报错信息；2)\
+          \ 受影响的业务、域名或服务；3) 发生时间及是否紧急。\\n\"\n                \"补充后再次 @我 发送「创建工单」即可。\"\
+          \n            ),\n        }\n\n    raw_can_create = data.get(\"can_create\"\
+          )\n    can_create_bool = raw_can_create is True or str(raw_can_create).strip().lower()\
+          \ == \"true\"\n\n    title = str(data.get(\"title\") or \"\").strip()[:200]\n\
+          \    description = str(data.get(\"description\") or \"\").strip()[:45000]\n\
+          \n    try:\n        pid = int(data.get(\"product_id\"))\n        if pid\
+          \ <= 0:\n            pid = fallback_pid\n    except Exception:\n       \
+          \ pid = fallback_pid\n\n    product_name = str(data.get(\"product_name\"\
+          ) or \"\").strip() or f\"产品#{pid}\"\n    priority = str(data.get(\"priority\"\
+          ) or \"NORMAL\").strip().upper()\n    if priority not in (\"NORMAL\", \"\
+          URGENT\"):\n        priority = \"NORMAL\"\n\n    missing_prompt = str(data.get(\"\
+          missing_info_prompt\") or \"\").strip()\n\n    if not can_create_bool or\
+          \ not title or not description:\n        if not missing_prompt:\n      \
+          \      missing_prompt = (\n                \"当前群聊记录中暂无明确的问题描述，暂无法直接提交工单。\\\
+          n\"\n                \"请您补充以下信息后再次 @我 创建工单：\\n\"\n                \"1. 问题现象与具体报错信息\\\
+          n\"\n                \"2. 受影响的产品/域名/接口或实例\\n\"\n                \"3. 发生时间及紧急程度（普通/紧急）\"\
+          \n            )\n        if str(history_status or \"\") == \"no_permission\"\
+          \ and \"历史\" not in missing_prompt:\n            missing_prompt += \"\\\
+          n\\n（注：当前机器人尚未开通读取群历史消息权限，请您直接把问题描述写在 @我 的消息里。）\"\n        return {\n  \
+          \          \"can_create\": \"false\",\n            \"title\": title,\n \
+          \           \"description\": description,\n            \"product_id\": pid,\n\
+          \            \"product_name\": product_name,\n            \"priority\":\
+          \ priority,\n            \"missing_info_prompt\": missing_prompt,\n    \
+          \    }\n\n    # 附加标准来源追踪信息，便于运维回溯原群聊\n    meta_footer = (\n        f\"\\\
+          n\\n---\\n\"\n        f\"来源渠道：Lark ({chat_type or 'unknown'})\\n\"\n   \
+          \     f\"会话 ID：{chat_id or '-'}\\n\"\n        f\"触发人 OpenID：{sender_open_id\
+          \ or '-'}\"\n    )\n    if str(chat_id or \"\") not in description:\n  \
+          \      description = description + meta_footer\n\n    return {\n       \
+          \ \"can_create\": \"true\",\n        \"title\": title,\n        \"description\"\
+          : description,\n        \"product_id\": pid,\n        \"product_name\":\
+          \ product_name,\n        \"priority\": priority,\n        \"missing_info_prompt\"\
+          : \"\",\n    }\n"
+        code_language: python3
+        desc: 解析 JSON 并校验必填字段、产品 ID 与优先级白名单，附加来源追溯
+        outputs:
+          can_create:
+            children: null
+            type: string
+          description:
+            children: null
+            type: string
+          missing_info_prompt:
+            children: null
+            type: string
+          priority:
+            children: null
+            type: string
+          product_id:
+            children: null
+            type: number
+          product_name:
+            children: null
+            type: string
+          title:
+            children: null
+            type: string
+        selected: false
+        title: 校验并构造工单参数
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000032'
+          - text
+          variable: llm_output
+        - value_selector:
+          - env
+          - default_product_id
+          variable: default_product_id
+        - value_selector:
+          - '1796782351610'
+          - chat_id
+          variable: chat_id
+        - value_selector:
+          - '1796782351610'
+          - chat_type
+          variable: chat_type
+        - value_selector:
+          - '1796790000002'
+          - sender_open_id
+          variable: sender_open_id
+        - value_selector:
+          - '1796790000031'
+          - history_status
+          variable: history_status
+      height: 96
+      id: '1796790000033'
+      position:
+        x: 2414
+        y: 487.6833333333333
+      positionAbsolute:
+        x: 2414
+        y: 487.6833333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: can_create_true
+          conditions:
+          - comparison_operator: is
+            id: cond-can-create-true
+            value: 'true'
+            varType: string
+            variable_selector:
+            - '1796790000033'
+            - can_create
+          logical_operator: and
+        desc: 信息充分则提交 VeryOps 工单；信息不足则追问客户补充，避免垃圾工单
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        title: 判断工单信息是否充分
+        type: if-else
+        version: '2'
+      height: 192
+      id: '1796790000034'
+      position:
+        x: 2776
+        y: 77.15
+      positionAbsolute:
+        x: 2776
+        y: 77.15
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: __TOOL_ERROR__
+        - key: json
+          type: array[object]
+          value: []
+        desc: 调用 VeryOps 运维平台 create_ticket 提交工单并自动分派值班工程师
+        error_strategy: default-value
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Ticket title, up to 256 characters.
+            ja_JP: Ticket title, up to 256 characters.
+            pt_BR: Ticket title, up to 256 characters.
+            zh_Hans: Ticket title, up to 256 characters.
+          input_schema: null
+          label:
+            en_US: Title
+            ja_JP: Title
+            pt_BR: Title
+            zh_Hans: 标题
+          llm_description: Ticket title, up to 256 characters.
+          max: null
+          min: null
+          multiple: false
+          name: title
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Problem description, up to 50000 characters.
+            ja_JP: Problem description, up to 50000 characters.
+            pt_BR: Problem description, up to 50000 characters.
+            zh_Hans: Problem description, up to 50000 characters.
+          input_schema: null
+          label:
+            en_US: Description
+            ja_JP: Description
+            pt_BR: Description
+            zh_Hans: 问题描述
+          llm_description: Problem description, up to 50000 characters.
+          max: null
+          min: null
+          multiple: false
+          name: description
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Product the ticket belongs to. Required by the platform.
+            ja_JP: Product the ticket belongs to. Required by the platform.
+            pt_BR: Product the ticket belongs to. Required by the platform.
+            zh_Hans: Product the ticket belongs to. Required by the platform.
+          input_schema: null
+          label:
+            en_US: Product ID
+            ja_JP: Product ID
+            pt_BR: Product ID
+            zh_Hans: 产品 ID
+          llm_description: Product the ticket belongs to. Required by the platform.
+          max: null
+          min: null
+          multiple: false
+          name: product_id
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: NORMAL
+          form: llm
+          human_description:
+            en_US: Ticket priority; defaults to NORMAL.
+            ja_JP: Ticket priority; defaults to NORMAL.
+            pt_BR: Ticket priority; defaults to NORMAL.
+            zh_Hans: Ticket priority; defaults to NORMAL.
+          input_schema: null
+          label:
+            en_US: Priority
+            ja_JP: Priority
+            pt_BR: Priority
+            zh_Hans: 优先级
+          llm_description: Ticket priority; defaults to NORMAL.
+          max: null
+          min: null
+          multiple: false
+          name: priority
+          options:
+          - icon: ''
+            label:
+              en_US: NORMAL
+              ja_JP: NORMAL
+              pt_BR: NORMAL
+              zh_Hans: 普通
+            value: NORMAL
+          - icon: ''
+            label:
+              en_US: URGENT
+              ja_JP: URGENT
+              pt_BR: URGENT
+              zh_Hans: 紧急
+            value: URGENT
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Explicit assignee user ID. Leave empty to auto-assign from the
+              product's on-call rotation.
+            ja_JP: Explicit assignee user ID. Leave empty to auto-assign from the
+              product's on-call rotation.
+            pt_BR: Explicit assignee user ID. Leave empty to auto-assign from the
+              product's on-call rotation.
+            zh_Hans: Explicit assignee user ID. Leave empty to auto-assign from the
+              product's on-call rotation.
+          input_schema: null
+          label:
+            en_US: Assignee ID
+            ja_JP: Assignee ID
+            pt_BR: Assignee ID
+            zh_Hans: 处理人 ID
+          llm_description: Explicit assignee user ID. Leave empty to auto-assign from
+            the product's on-call rotation.
+          max: null
+          min: null
+          multiple: false
+          name: assignee_id
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional JSON object of product-specific custom fields.
+            ja_JP: Optional JSON object of product-specific custom fields.
+            pt_BR: Optional JSON object of product-specific custom fields.
+            zh_Hans: Optional JSON object of product-specific custom fields.
+          input_schema: null
+          label:
+            en_US: Custom fields
+            ja_JP: Custom fields
+            pt_BR: Custom fields
+            zh_Hans: 定制字段
+          llm_description: Optional JSON object of product-specific custom fields.
+          max: null
+          min: null
+          multiple: false
+          name: custom_data
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          assignee_id: ''
+          custom_data: ''
+          description: ''
+          priority: ''
+          product_id: ''
+          title: ''
+        plugin_id: verycloud/veryops
+        plugin_unique_identifier: verycloud/veryops:0.0.1@58b2f1baa5d137b91030c947ba8f3dc8c59c7bb683cf94ecf6e43cb72a334445
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=c85745c6e91d8e1f5b214e1960464cc5ee542b8a31455e4187a11c4f7bd13f0e.svg
+        provider_icon_dark: ''
+        provider_id: verycloud/veryops/veryops
+        provider_name: verycloud/veryops/veryops
+        provider_show_name: VeryOps 运维平台
+        provider_type: builtin
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1500
+        selected: false
+        title: VeryOps 创建工单
+        tool_configurations: {}
+        tool_description: 在 VeryOps 创建工单。
+        tool_label: 创建工单
+        tool_name: create_ticket
+        tool_node_version: '2'
+        tool_parameters:
+          description:
+            type: mixed
+            value: '{{#1796790000033.description#}}'
+          priority:
+            type: variable
+            value:
+            - '1796790000033'
+            - priority
+          product_id:
+            type: variable
+            value:
+            - '1796790000033'
+            - product_id
+          title:
+            type: mixed
+            value: '{{#1796790000033.title#}}'
+        type: tool
+      height: 161
+      id: '1796790000035'
+      position:
+        x: 3138
+        y: 0
+      positionAbsolute:
+        x: 3138
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(\n    ticket_json,\n    ticket_text,\n  \
+          \  error_message,\n    draft_title,\n    draft_priority,\n    draft_product_name,\n\
+          \    history_status,\n    message_count,\n) -> dict:\n    err = str(error_message\
+          \ or \"\").strip()\n    raw_text = str(ticket_text or \"\").strip()\n  \
+          \  priority_label_map = {\"URGENT\": \"紧急 (URGENT)\", \"NORMAL\": \"普通 (NORMAL)\"\
+          }\n\n    # 1. 解析 VeryOps 返回（成功时 plugin 返回 json: [{\"result\": {...}}]）\n\
+          \    ticket = None\n    if isinstance(ticket_json, list) and ticket_json:\n\
+          \        first = ticket_json[0]\n        if isinstance(first, dict):\n \
+          \           ticket = first.get(\"result\") if isinstance(first.get(\"result\"\
+          ), dict) else first\n    elif isinstance(ticket_json, dict):\n        ticket\
+          \ = ticket_json.get(\"result\") if isinstance(ticket_json.get(\"result\"\
+          ), dict) else ticket_json\n\n    if ticket is None and raw_text and raw_text\
+          \ != \"__TOOL_ERROR__\":\n        try:\n            parsed = json.loads(raw_text)\n\
+          \            if isinstance(parsed, dict):\n                ticket = parsed.get(\"\
+          result\") if isinstance(parsed.get(\"result\"), dict) else parsed\n    \
+          \    except Exception:\n            ticket = None\n\n    if err or raw_text\
+          \ == \"__TOOL_ERROR__\" or not isinstance(ticket, dict) or not (ticket.get(\"\
+          ticket_no\") or ticket.get(\"id\")):\n        reason = err or (raw_text\
+          \ if raw_text and raw_text != \"__TOOL_ERROR__\" else \"VeryOps 接口返回异常\"\
+          )\n        reply = (\n            \"❌ 工单自动创建失败，请稍后重试或联系运维手动建单。\\n\\n\"\n\
+          \            f\"• 失败原因：{reason[:240]}\\n\"\n            f\"• 已整理标题：{draft_title\
+          \ or '-'}\\n\"\n            f\"• 归属产品：{draft_product_name or '-'}\\n\"\n\
+          \            f\"• 优先级：{priority_label_map.get(str(draft_priority or 'NORMAL').upper(),\
+          \ '普通 (NORMAL)')}\"\n        )\n        return {\"reply\": reply, \"ticket_no\"\
+          : \"\", \"success\": \"false\"}\n\n    ticket_no = str(ticket.get(\"ticket_no\"\
+          ) or f\"#{ticket.get('id')}\")\n    title = str(ticket.get(\"title\") or\
+          \ draft_title or \"-\")\n    priority = str(ticket.get(\"priority\") or\
+          \ draft_priority or \"NORMAL\").upper()\n    priority_text = priority_label_map.get(priority,\
+          \ priority)\n\n    prod_obj = ticket.get(\"product\") if isinstance(ticket.get(\"\
+          product\"), dict) else {}\n    product_name = str(prod_obj.get(\"name\"\
+          ) or draft_product_name or \"-\")\n\n    assignee_obj = ticket.get(\"assignee\"\
+          ) if isinstance(ticket.get(\"assignee\"), dict) else {}\n    assignee_name\
+          \ = str(assignee_obj.get(\"name\") or \"\").strip()\n\n    status_map =\
+          \ {\n        \"OPEN\": \"待受理\",\n        \"PROCESSING\": \"处理中\",\n    \
+          \    \"RESOLVED\": \"已解决\",\n        \"CLOSED\": \"已关闭\",\n    }\n    status_raw\
+          \ = str(ticket.get(\"status\") or \"OPEN\").upper()\n    status_text = status_map.get(status_raw,\
+          \ status_raw)\n\n    h_status = str(history_status or \"\")\n    try:\n\
+          \        msg_cnt = int(message_count or 0)\n    except Exception:\n    \
+          \    msg_cnt = 0\n\n    if h_status == \"ok\" and msg_cnt > 1:\n       \
+          \ context_line = f\"已自动分析近 {msg_cnt} 条群聊记录\"\n    elif h_status == \"no_permission\"\
+          :\n        context_line = \"基于当前消息整理（提示：为机器人开通 Lark im:message.group_msg\
+          \ 权限后可自动汇总群历史）\"\n    else:\n        context_line = \"基于当前消息整理\"\n\n   \
+          \ lines = [\n        \"✅ 工单已创建成功！\",\n        \"\",\n        f\"• 工单编号：{ticket_no}\"\
+          ,\n        f\"• 工单标题：{title}\",\n        f\"• 所属产品：{product_name}\",\n \
+          \       f\"• 优先级：{priority_text}\",\n        f\"• 当前状态：{status_text}\",\n\
+          \    ]\n    if assignee_name:\n        lines.append(f\"• 处理人：{assignee_name}（值班自动分派）\"\
+          )\n    lines.append(f\"• 分析来源：{context_line}\")\n    lines.append(\"\")\n\
+          \    lines.append(\"运维工程师会尽快跟进处理，如有补充截图或信息请继续在群内反馈。\")\n\n    return {\"\
+          reply\": \"⁣PLAIN⁣\" + \"\\n\".join(lines), \"ticket_no\": ticket_no, \"\
+          success\": \"true\"}\n"
+        code_language: python3
+        desc: 解析 VeryOps 工单号、处理人与状态，生成成功回执或失败兜底提示
+        outputs:
+          reply:
+            children: null
+            type: string
+          ticket_no:
+            children: null
+            type: string
+          success:
+            children: null
+            type: string
+        selected: false
+        title: 格式化建单回执
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000035'
+          - json
+          variable: ticket_json
+        - value_selector:
+          - '1796790000035'
+          - text
+          variable: ticket_text
+        - value_selector:
+          - '1796790000035'
+          - error_message
+          variable: error_message
+        - value_selector:
+          - '1796790000033'
+          - title
+          variable: draft_title
+        - value_selector:
+          - '1796790000033'
+          - priority
+          variable: draft_priority
+        - value_selector:
+          - '1796790000033'
+          - product_name
+          variable: draft_product_name
+        - value_selector:
+          - '1796790000031'
+          - history_status
+          variable: history_status
+        - value_selector:
+          - '1796790000031'
+          - message_count
+          variable: message_count
+      height: 96
+      id: '1796790000036'
+      position:
+        x: 3500
+        y: 277
+      positionAbsolute:
+        x: 3500
+        y: 277
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 信息不足时输出引导文案，请客户补充问题描述
+        selected: false
+        template: '{{ missing_info_prompt }}'
+        title: 提示补充工单信息
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1796790000033'
+          - missing_info_prompt
+          variable: missing_info_prompt
+      height: 96
+      id: '1796790000037'
+      position:
+        x: 3138
+        y: 528.25
+      positionAbsolute:
+        x: 3138
+        y: 528.25
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 处理日常感谢、闲聊与其他通用请求
+        model:
+          completion_params:
+            temperature: 0.4
+            thinking: false
+          mode: chat
+          name: claude-haiku-5-5
+          provider: langgenius/anthropic/anthropic
+        prompt_template:
+        - id: 5cab9354-ece5-4e8f-b279-b3fd03f0dd6d
+          role: system
+          text: '你是 {{#env.bot_name#}}，智能客服助手。
+
+            请用简体中文、友好礼貌且简洁地回复客户的消息（一般控制在 150 字以内）。
+
+
+            排版要求（回复会以 Markdown 富文本渲染）：
+
+            - 需要分点时用 `- ` 列表，每项独占一行。
+
+            - 需要强调时用 `**加粗**`，且 `**` 紧贴文字。
+
+            - 不要使用 `#` 标题和 Markdown 表格，Lark 不支持。
+
+
+            如果客户在询问技术问题或需要排查支持，请在回复末尾自然引导：
+
+            - 如需查询技术文档，请直接 @我 描述具体问题；
+
+            - 如需运维工程师介入处理，可直接 @我 发送「创建工单」。'
+        - id: 8ef2b895-f735-4f15-b12c-4cec830c5825
+          role: user
+          text: '{{#1796790000002.text#}}'
+        selected: false
+        title: 通用回复
+        type: llm
+        vision:
+          enabled: false
+      height: 116
+      id: '1796786154693'
+      position:
+        x: 3138
+        y: 326.75
+      positionAbsolute:
+        x: 3138
+        y: 326.75
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: 统一汇聚所有业务分支的最终回复文本
+        output_type: string
+        selected: false
+        title: 汇总回复内容
+        type: variable-aggregator
+        variables:
+        - - '1796790000010'
+          - reply
+        - - '1796790000022'
+          - text
+        - - '1796790000036'
+          - reply
+        - - '1796790000037'
+          - output
+        - - '1796786154693'
+          - text
+        - - '1796790000043'
+          - reply
+        - - '1796790000044'
+          - text
+      height: 241
+      id: '1796790000040'
+      position:
+        x: 3862
+        y: 434.15
+      positionAbsolute:
+        x: 3862
+        y: 434.15
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\nMAX_MD_CHARS = 5000\n\n\ndef _unescape_ragflow(text:\
+          \ str) -> str:\n    \"\"\"知识库返回的 Markdown 常带反斜杠转义（方括号、圆括号、井号等），这里还原。\"\"\
+          \"\n    for src, dst in (\n        (\"\\\\[\", \"[\"),\n        (\"\\\\\
+          ]\", \"]\"),\n        (\"\\\\(\", \"(\"),\n        (\"\\\\)\", \")\"),\n\
+          \        (\"\\\\*\", \"*\"),\n        (\"\\\\_\", \"_\"),\n        (\"\\\
+          \\#\", \"#\"),\n        (\"\\\\|\", \"|\"),\n    ):\n        text = text.replace(src,\
+          \ dst)\n    return text\n\n\ndef _split_cells(row: str) -> list:\n    return\
+          \ [cell.strip() for cell in row.strip().strip(\"|\").split(\"|\")]\n\n\n\
+          def _is_separator(row: str) -> bool:\n    cells = _split_cells(row)\n  \
+          \  return bool(cells) and all(cell and set(cell) <= set(\"-: \") for cell\
+          \ in cells)\n\n\ndef _convert_tables(lines: list) -> list:\n    \"\"\"Lark\
+          \ 的 md 标签不支持表格，把每行改写成一条项目符号。\"\"\"\n    out = []\n    index = 0\n    while\
+          \ index < len(lines):\n        if not lines[index].lstrip().startswith(\"\
+          |\"):\n            out.append(lines[index])\n            index += 1\n  \
+          \          continue\n        block = []\n        while index < len(lines)\
+          \ and lines[index].lstrip().startswith(\"|\"):\n            block.append(lines[index])\n\
+          \            index += 1\n        rows = [row for row in block if not _is_separator(row)]\n\
+          \        if len(rows) < 2:\n            out.extend(block)\n            continue\n\
+          \        headers = _split_cells(rows[0])\n        if out and out[-1].strip():\n\
+          \            out.append(\"\")\n        for row in rows[1:]:\n          \
+          \  parts = []\n            for position, cell in enumerate(_split_cells(row)):\n\
+          \                if not cell:\n                    continue\n          \
+          \      head = headers[position] if position < len(headers) else \"\"\n \
+          \               parts.append(\"**%s**：%s\" % (head, cell) if head and head\
+          \ != cell else cell)\n            if parts:\n                out.append(\"\
+          - \" + \"；\".join(parts))\n        if index < len(lines) and lines[index].strip():\n\
+          \            out.append(\"\")\n    return out\n\n\ndef _strip_headings(lines:\
+          \ list) -> list:\n    \"\"\"Lark 的 md 标签不认 # 标题，改成加粗行。\"\"\"\n    out =\
+          \ []\n    for line in lines:\n        matched = re.match(r\"^\\s{0,3}#{1,6}\\\
+          s+(.+?)\\s*#*\\s*$\", line)\n        if matched:\n            title = matched.group(1).strip().strip(\"\
+          *\")\n            if title:\n                out.extend([\"\", \"**%s**\"\
+          \ % title, \"\"])\n            continue\n        out.append(line)\n    return\
+          \ out\n\n\ndef _normalize_bullets(lines: list) -> list:\n    out = []\n\
+          \    for line in lines:\n        bullet = re.match(r\"^(\\s*)[•·]\\s+(.*)$\"\
+          , line)\n        if bullet:\n            out.append(\"%s- %s\" % (bullet.group(1),\
+          \ bullet.group(2)))\n            continue\n        continuation = re.match(r\"\
+          ^(\\s{1,3})(\\S.*)$\", line)\n        if continuation and out and re.match(r\"\
+          ^\\s*(-|\\d+\\.)\\s+\", out[-1]):\n            out.append(\"    \" + continuation.group(2))\n\
+          \            continue\n        out.append(line)\n    return out\n\n\ndef\
+          \ _normalize_fences(text: str) -> str:\n    \"\"\"让每个 ``` 围栏独占一行，避免闭合围栏与后续正文黏连导致渲染失败。\"\
+          \"\"\n    pieces = []\n    cursor = 0\n    in_code = False\n    for matched\
+          \ in re.finditer(r\"```\", text):\n        start, end = matched.span()\n\
+          \        segment = text[cursor:start]\n        if not in_code:\n       \
+          \     if segment and not segment.endswith(\"\\n\"):\n                segment\
+          \ += \"\\n\\n\"\n            pieces.append(segment + \"```\")\n        \
+          \    in_code = True\n        else:\n            pieces.append(segment +\
+          \ \"```\")\n            if text[end:end + 1] and text[end] not in \"\\r\\\
+          n\":\n                pieces.append(\"\\n\\n\")\n            in_code = False\n\
+          \        cursor = end\n    pieces.append(text[cursor:])\n    result = \"\
+          \".join(pieces)\n    if in_code:\n        # 未闭合的围栏补上，避免整段被当成代码\n       \
+          \ result = result.rstrip() + \"\\n```\"\n    return result\n\n\ndef normalize_markdown(raw:\
+          \ str) -> str:\n    text = str(raw or \"\").replace(\"\\r\\n\", \"\\n\"\
+          ).replace(\"\\r\", \"\\n\")\n    if not text.strip():\n        return \"\
+          \"\n\n    code_blocks = []\n\n    def _stash(matched):\n        code_blocks.append(matched.group(0))\n\
+          \        return \"\\u0000CODE%d\\u0000\" % (len(code_blocks) - 1)\n\n  \
+          \  # 代码块内部不做任何改写，先整体取出\n    text = re.sub(r\"```[\\s\\S]*?```\", _stash,\
+          \ text)\n    text = _unescape_ragflow(text)\n    lines = _strip_headings(text.split(\"\
+          \\n\"))\n    lines = _convert_tables(lines)\n    lines = _normalize_bullets(lines)\n\
+          \    text = \"\\n\".join(lines)\n    # Lark 要求 ** 紧贴文字。只允许空格/制表符，不能跨行——\n\
+          \    # 否则 \"**标题**\\n\\n- **列表**\" 会被误合并成 \"**标题**-**列表**\"。\n    text =\
+          \ re.sub(r\"\\*\\*[ \\t]+([^*\\n]+?)[ \\t]*\\*\\*\", r\"**\\1**\", text)\n\
+          \    # 加粗标题若与正文黏在同一行（模型偶尔如此），拆成独立段落\n    text = re.sub(r\"^(\\*\\*[^*\\\
+          n]+\\*\\*)(?=\\S)\", r\"\\1\\n\\n\", text, flags=re.M)\n    # 标题紧跟在前一段正文的句末标点之后（如「……服务。**二、核心架构**」）。\n\
+          \    # 只有加粗片段后紧跟的仍是正文句子（不以标点开头）才拆，避免误伤「**注意**：」这类行内强调。\n    text = re.sub(\n\
+          \        r\"([。！？；：.!?])(\\*\\*[^*\\n]{1,40}\\*\\*)(?=[ \\t]*(?:\\n|$)|[^\\\
+          s，。！？；：、,.!?：])\",\n        r\"\\1\\n\\n\\2\\n\\n\",\n        text,\n  \
+          \      flags=re.M,\n    )\n    text = re.sub(r\"[ \\t]+\\n\", \"\\n\", text)\n\
+          \    text = re.sub(r\"\\n{3,}\", \"\\n\\n\", text).strip()\n    text = re.sub(r\"\
+          \\u0000CODE(\\d+)\\u0000\", lambda m: code_blocks[int(m.group(1))], text)\n\
+          \n    # 代码块围栏必须独占一行：闭合的 ``` 后若紧跟正文（如 ```**四、返回结果**），\n    # Lark 会认为代码块未闭合，后续\
+          \ Markdown 全部退化为纯文本。\n    text = _normalize_fences(text)\n\n    if len(text)\
+          \ > MAX_MD_CHARS:\n        cut = text[:MAX_MD_CHARS]\n        boundary =\
+          \ max(cut.rfind(\"\\n\\n\"), cut.rfind(\"\\n\"))\n        if boundary >\
+          \ MAX_MD_CHARS // 2:\n            cut = cut[:boundary]\n        text = cut.rstrip()\
+          \ + \"\\n\\n（内容较长，已截断，可继续追问细节）\"\n    return text\n\n\nSENTINEL = \"\\u2063PLAIN\\\
+          u2063\"\n\n\ndef main(reply, is_group, sender_open_id) -> dict:\n    text\
+          \ = str(reply or \"\").strip()\n    if not text:\n        text = \"抱歉，暂时未能生成有效回复，请稍后重试。\"\
+          \n\n    # 纯文本分支（工单回执、补充信息提示）在开头带标记，这里识别并剥离\n    use_markdown = True\n  \
+          \  if text.startswith(SENTINEL):\n        text = text[len(SENTINEL):].lstrip()\n\
+          \        use_markdown = False\n\n    uid = str(sender_open_id or \"\").strip()\n\
+          \    in_group = str(is_group or \"\").lower() == \"true\"\n\n    if use_markdown:\n\
+          \        paragraphs = []\n        # md 标签独占段落，@ 必须单独成段\n        if in_group\
+          \ and uid.startswith(\"ou_\"):\n            paragraphs.append([{\"tag\"\
+          : \"at\", \"user_id\": uid}])\n        paragraphs.append([{\"tag\": \"md\"\
+          , \"text\": normalize_markdown(text)}])\n        inner = json.dumps({\"\
+          zh_cn\": {\"content\": paragraphs}}, ensure_ascii=False)\n        return\
+          \ {\"content\": json.dumps(inner, ensure_ascii=False), \"msg_type\": \"\
+          post\"}\n\n    plain = re.sub(r\"\\*\\*(.+?)\\*\\*\", r\"\\1\", text)\n\
+          \    plain = re.sub(r\"^(\\s*)- \", r\"\\1• \", plain, flags=re.M)\n   \
+          \ plain = re.sub(r\"[ \\t]+\\n\", \"\\n\", plain)\n    plain = re.sub(r\"\
+          \\n{3,}\", \"\\n\\n\", plain).strip()\n    if in_group and uid.startswith(\"\
+          ou_\"):\n        plain = '<at user_id=\"%s\"></at>\\n%s' % (uid, plain)\n\
+          \    inner = json.dumps({\"text\": plain}, ensure_ascii=False)\n    return\
+          \ {\"content\": json.dumps(inner, ensure_ascii=False), \"msg_type\": \"\
+          text\"}\n"
+        code_language: python3
+        desc: 按分支选择 Lark 富文本(post+md)或纯文本，规范化 Markdown、@提问者并做长度保护
+        outputs:
+          content:
+            children: null
+            type: string
+          msg_type:
+            children: null
+            type: string
+        selected: false
+        title: 组装 Lark 文本消息
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000040'
+          - output
+          variable: reply
+        - value_selector:
+          - '1796790000002'
+          - is_group
+          variable: is_group
+        - value_selector:
+          - '1796790000002'
+          - sender_open_id
+          variable: sender_open_id
+      height: 112
+      id: '1796790000001'
+      position:
+        x: 4204
+        y: 498.65
+      positionAbsolute:
+        x: 4204
+        y: 498.65
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 将最终回复发送回原群聊或单聊
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The ID of the message receiver, the ID type is consistent with
+              the value of the query parameter receive_id_type.
+            ja_JP: メッセージ受信者の ID。ID タイプはクエリパラメータ receive_id_type の値と一致させてください。
+            pt_BR: The ID of the message receiver, the ID type is consistent with
+              the value of the query parameter receive_id_type.
+            zh_Hans: 消息接收者的 ID，ID 类型与查询参数 receive_id_type 的取值一致。
+          input_schema: null
+          label:
+            en_US: receive_id
+            ja_JP: 受信者 ID
+            pt_BR: receive_id
+            zh_Hans: 消息接收者的 ID
+          llm_description: 消息接收者的 ID，ID 类型与查询参数 receive_id_type 的取值一致。
+          max: null
+          min: null
+          multiple: false
+          name: receive_id
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The ID type of the message receiver, optional values are open_id,
+              union_id, user_id, email, chat_id, with a default value of open_id.
+            ja_JP: メッセージ受信者の ID タイプ。指定可能な値は open_id、union_id、user_id、email、chat_id
+              で、デフォルト値は open_id です。
+            pt_BR: The ID type of the message receiver, optional values are open_id,
+              union_id, user_id, email, chat_id, with a default value of open_id.
+            zh_Hans: 消息接收者的 ID 类型，可选值有 open_id、union_id、user_id、email、chat_id，默认值为
+              open_id。
+          input_schema: null
+          label:
+            en_US: receive_id_type
+            ja_JP: 受信者 ID タイプ
+            pt_BR: receive_id_type
+            zh_Hans: 消息接收者的 ID 类型
+          llm_description: 消息接收者的 ID 类型，可选值有 open_id、union_id、user_id、email、chat_id，默认值为
+            open_id。
+          max: null
+          min: null
+          multiple: false
+          name: receive_id_type
+          options:
+          - icon: ''
+            label:
+              en_US: open_id
+              ja_JP: open_id
+              pt_BR: open_id
+              zh_Hans: open_id
+            value: open_id
+          - icon: ''
+            label:
+              en_US: union_id
+              ja_JP: union_id
+              pt_BR: union_id
+              zh_Hans: union_id
+            value: union_id
+          - icon: ''
+            label:
+              en_US: user_id
+              ja_JP: user_id
+              pt_BR: user_id
+              zh_Hans: user_id
+            value: user_id
+          - icon: ''
+            label:
+              en_US: email
+              ja_JP: email
+              pt_BR: email
+              zh_Hans: email
+            value: email
+          - icon: ''
+            label:
+              en_US: chat_id
+              ja_JP: chat_id
+              pt_BR: chat_id
+              zh_Hans: chat_id
+            value: chat_id
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Message type. Optional values are text, post, image, file, audio,
+              media, sticker, interactive, share_chat, share_user, system. For detailed
+              introduction of different message types, refer to the message content(https://open.larkoffice.com/document/server-docs/im-v1/message-content-description/create_json).
+            ja_JP: メッセージタイプ。指定可能な値は text、post、image、file、audio、media、sticker、interactive、share_chat、share_user、system
+              です。各メッセージタイプの詳細は、メッセージの内容（https://open.larkoffice.com/document/server-docs/im-v1/message-content-description/create_json）を参照してください。
+            pt_BR: Message type. Optional values are text, post, image, file, audio,
+              media, sticker, interactive, share_chat, share_user, system. For detailed
+              introduction of different message types, refer to the message content(https://open.larkoffice.com/document/server-docs/im-v1/message-content-description/create_json).
+            zh_Hans: 消息类型。可选值有：text、post、image、file、audio、media、sticker、interactive、share_chat、share_user、system。不同消息类型的详细介绍，参见发送消息内容(https://open.larkoffice.com/document/server-docs/im-v1/message-content-description/create_json)。
+          input_schema: null
+          label:
+            en_US: msg_type
+            ja_JP: メッセージタイプ
+            pt_BR: msg_type
+            zh_Hans: 消息类型
+          llm_description: 消息类型。可选值有：text、post、image、file、audio、media、sticker、interactive、share_chat、share_user、system。不同消息类型的详细介绍，参见发送消息内容(https://open.larkoffice.com/document/server-docs/im-v1/message-content-description/create_json)。
+          max: null
+          min: null
+          multiple: false
+          name: msg_type
+          options:
+          - icon: ''
+            label:
+              en_US: text
+              ja_JP: text
+              pt_BR: text
+              zh_Hans: 文本
+            value: text
+          - icon: ''
+            label:
+              en_US: interactive
+              ja_JP: カード
+              pt_BR: interactive
+              zh_Hans: 卡片
+            value: interactive
+          - icon: ''
+            label:
+              en_US: post
+              ja_JP: リッチテキスト
+              pt_BR: post
+              zh_Hans: 富文本
+            value: post
+          - icon: ''
+            label:
+              en_US: image
+              ja_JP: 画像
+              pt_BR: image
+              zh_Hans: 图片
+            value: image
+          - icon: ''
+            label:
+              en_US: file
+              ja_JP: ファイル
+              pt_BR: file
+              zh_Hans: 文件
+            value: file
+          - icon: ''
+            label:
+              en_US: audio
+              ja_JP: 音声
+              pt_BR: audio
+              zh_Hans: 语音
+            value: audio
+          - icon: ''
+            label:
+              en_US: media
+              ja_JP: 動画
+              pt_BR: media
+              zh_Hans: 视频
+            value: media
+          - icon: ''
+            label:
+              en_US: sticker
+              ja_JP: スタンプ
+              pt_BR: sticker
+              zh_Hans: 表情包
+            value: sticker
+          - icon: ''
+            label:
+              en_US: share_chat
+              ja_JP: グループ名刺の共有
+              pt_BR: share_chat
+              zh_Hans: 分享群名片
+            value: share_chat
+          - icon: ''
+            label:
+              en_US: share_user
+              ja_JP: 個人名刺の共有
+              pt_BR: share_user
+              zh_Hans: 分享个人名片
+            value: share_user
+          - icon: ''
+            label:
+              en_US: system
+              ja_JP: システムメッセージ
+              pt_BR: system
+              zh_Hans: 系统消息
+            value: system
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Message content, a JSON structure serialized string. The value
+              of this parameter corresponds to msg_type. For example, if msg_type
+              is text, this parameter needs to pass in text type content. To understand
+              the format and usage limitations of different message types, refer to
+              the message content(https://open.larksuite.com/document/server-docs/im-v1/message-content-description/create_json).
+            ja_JP: メッセージの内容。JSON 構造をシリアライズした文字列です。このパラメータの値は msg_type に対応します。たとえば
+              msg_type が text の場合、テキストタイプの内容を渡す必要があります。メッセージタイプごとの形式と使用上の制限については、メッセージの内容（https://open.larksuite.com/document/server-docs/im-v1/message-content-description/create_json）を参照してください。
+            pt_BR: Message content, a JSON structure serialized string. The value
+              of this parameter corresponds to msg_type. For example, if msg_type
+              is text, this parameter needs to pass in text type content. To understand
+              the format and usage limitations of different message types, refer to
+              the message content(https://open.larksuite.com/document/server-docs/im-v1/message-content-description/create_json).
+            zh_Hans: 消息内容，JSON 结构序列化后的字符串。该参数的取值与 msg_type 对应，例如 msg_type 取值为 text，则该参数需要传入文本类型的内容。了解不同类型的消息内容格式、使用限制，可参见发送消息内容(https://open.larksuite.com/document/server-docs/im-v1/message-content-description/create_json)。
+          input_schema: null
+          label:
+            en_US: content
+            ja_JP: メッセージの内容
+            pt_BR: content
+            zh_Hans: 消息内容
+          llm_description: 消息内容，JSON 结构序列化后的字符串。该参数的取值与 msg_type 对应，例如 msg_type 取值为
+            text，则该参数需要传入文本类型的内容。了解不同类型的消息内容格式、使用限制，可参见发送消息内容(https://open.larksuite.com/document/server-docs/im-v1/message-content-description/create_json)。
+          max: null
+          min: null
+          multiple: false
+          name: content
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          content: ''
+          msg_type: ''
+          receive_id: ''
+          receive_id_type: ''
+        plugin_id: langgenius/lark_message_and_group
+        plugin_unique_identifier: langgenius/lark_message_and_group:1.0.0@b46efe69ac4d23ea94d9d616c48108a4d2a35b19e0853eff21be0015e731347d
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=d791c0394b38faaaf45669c2f428aede56804b784ac9a41c574f78a80aaf01da.svg
+        provider_icon_dark: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=c1484c30b7df0c290b19fb885b2247a4c0c0f0f0be6ece8c79784490e3964d10.svg
+        provider_id: langgenius/lark_message_and_group/lark_message_and_group
+        provider_name: langgenius/lark_message_and_group/lark_message_and_group
+        provider_show_name: Lark 消息和群组
+        provider_type: builtin
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 发送 Lark 应用消息
+        tool_configurations: {}
+        tool_description: 发送 Lark 应用消息
+        tool_label: 发送 Lark 应用消息
+        tool_name: send_bot_message
+        tool_node_version: '2'
+        tool_parameters:
+          content:
+            type: mixed
+            value: '{{#1796790000001.content#}}'
+          msg_type:
+            type: variable
+            value:
+            - '1796790000001'
+            - msg_type
+          receive_id:
+            type: mixed
+            value: '{{#1796782351610.chat_id#}}'
+          receive_id_type:
+            type: constant
+            value: chat_id
+        type: tool
+      height: 109
+      id: '1796783746509'
+      position:
+        x: 4546
+        y: 500.15
+      positionAbsolute:
+        x: 4546
+        y: 500.15
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 读取 ticket:{群ID}:{用户}，判断 5 分钟内是否已建过单。Redis 异常时走异常分支，按无记录放行
+        error_strategy: fail-branch
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Namespace (prefix) of the Redis key
+            zh_Hans: Redis 键的命名空间（前缀）
+          input_schema: null
+          label:
+            en_US: Name
+            ja_JP: Name
+            pt_BR: Name
+            zh_Hans: Name
+          llm_description: The namespace (prefix) of the Redis key. The full key is
+            formed as name:key.
+          max: null
+          min: null
+          multiple: false
+          name: name
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The key name within the namespace
+            zh_Hans: 命名空间下的键名
+          input_schema: null
+          label:
+            en_US: Key
+            ja_JP: Key
+            pt_BR: Key
+            zh_Hans: Key
+          llm_description: The key name within the namespace. The full key is formed
+            as name:key.
+          max: null
+          min: null
+          multiple: false
+          name: key
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          key: ''
+          name: ''
+        plugin_id: eft/redis
+        plugin_unique_identifier: eft/redis:1.0.4@9183c375233e60ead40b17af358cdce3701f1e849b57a5c9527e0b078a782ef
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=77742ca2795bc51bc806762c7a2208d76563e0994aea6363326240a38bdeca2d.svg
+        provider_icon_dark: ''
+        provider_id: eft/redis/redis
+        provider_name: eft/redis/redis
+        provider_show_name: Redis
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: 查询建单频控
+        tool_configurations: {}
+        tool_description: Read a value from Redis. Returns empty when the key does
+          not exist.
+        tool_label: Redis GET
+        tool_name: redis-get
+        tool_node_version: '2'
+        tool_parameters:
+          key:
+            type: mixed
+            value: '{{#1796782351610.chat_id#}}:{{#1796790000002.sender_open_id#}}'
+          name:
+            type: mixed
+            value: ticket_rate
+        type: tool
+      height: 116
+      id: '1796790000041'
+      position:
+        x: 3138
+        y: -300
+      positionAbsolute:
+        x: 3138
+        y: -300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: can_create_true
+          conditions:
+          - comparison_operator: empty
+            id: cond-rate-not-limited
+            value: ''
+            varType: string
+            variable_selector:
+            - '1796790000041'
+            - text
+          logical_operator: and
+        desc: 查无记录（或 Redis 异常，text 为空）→ 放行建单；有记录 → 限频提示
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        title: 判断是否被限频
+        type: if-else
+        version: '2'
+      height: 192
+      id: '1796790000042'
+      position:
+        x: 3442
+        y: -300
+      positionAbsolute:
+        x: 3442
+        y: -300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(last_record, now_ts) -> dict:\n    # 解析 redis 值：工单号|建单时间戳(秒)\n\
+          \    raw = str(last_record or \"\").strip()\n    parts = raw.split(\"|\"\
+          , 1)\n    last_ticket = parts[0].strip()\n    last_ts = 0\n    if len(parts)\
+          \ >= 2 and parts[1].strip().lstrip(\"-\").isdigit():\n        last_ts =\
+          \ int(parts[1].strip())\n\n    try:\n        now_i = int(now_ts)\n    except\
+          \ Exception:\n        now_i = 0\n\n    remain = 300 - (now_i - last_ts)\
+          \ if now_i > 0 else 0\n    if remain <= 0:\n        remain = 1\n\n    mins\
+          \ = remain // 60\n    secs = remain % 60\n    if mins > 0:\n        wait_text\
+          \ = \"%d 分 %d 秒\" % (mins, secs)\n    else:\n        wait_text = \"%d 秒\"\
+          \ % secs\n\n    ticket_part = \"（工单号：%s）\" % last_ticket if last_ticket\
+          \ else \"\"\n    lines = [\n        \"您近期已提交过工单%s，为避免重复建单，请稍候再试。\" % ticket_part,\n\
+          \        \"\",\n        \"• 上次建单：%s\" % (last_ticket if last_ticket else\
+          \ \"未记录到工单号\"),\n        \"• 剩余等待时间：%s\" % wait_text,\n        \"\",\n \
+          \       \"若情况紧急，请直接在群里说明具体问题，值班工程师会关注群内消息。\",\n    ]\n    return {\"reply\"\
+          : \"\\u2063PLAIN\\u2063\" + \"\\n\".join(lines)}\n"
+        code_language: python3
+        desc: 从频控记录解析上次工单号与剩余等待时间，生成纯文本提示
+        outputs:
+          reply:
+            children: null
+            type: string
+        selected: false
+        title: 组装限频提示
+        type: code
+        variables:
+        - value_selector:
+          - '1796790000041'
+          - text
+          variable: last_record
+        - value_selector:
+          - sys
+          - timestamp
+          variable: now_ts
+      height: 96
+      id: '1796790000043'
+      position:
+        x: 3138
+        y: 880
+      positionAbsolute:
+        x: 3138
+        y: 880
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 建单成功后写入 工单号|时间戳，TTL 300 秒；Redis 异常时静默放行，不阻断回执
+        error_strategy: fail-branch
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Namespace (prefix) of the Redis key
+            zh_Hans: Redis 键的命名空间（前缀）
+          input_schema: null
+          label:
+            en_US: Name
+            ja_JP: Name
+            pt_BR: Name
+            zh_Hans: Name
+          llm_description: The namespace (prefix) of the Redis key. The full key is
+            formed as name:key.
+          max: null
+          min: null
+          multiple: false
+          name: name
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The key name within the namespace
+            zh_Hans: 命名空间下的键名
+          input_schema: null
+          label:
+            en_US: Key
+            ja_JP: Key
+            pt_BR: Key
+            zh_Hans: Key
+          llm_description: The key name within the namespace. The full key is formed
+            as name:key.
+          max: null
+          min: null
+          multiple: false
+          name: key
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The value to store
+            zh_Hans: 要存储的值
+          input_schema: null
+          label:
+            en_US: Value
+            ja_JP: Value
+            pt_BR: Value
+            zh_Hans: Value
+          llm_description: The value to store in Redis.
+          max: null
+          min: null
+          multiple: false
+          name: value
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Time-to-live in seconds (default 60, -1 for no expiry)
+            zh_Hans: 过期时间，单位秒（默认 60，-1 表示永不过期）
+          input_schema: null
+          label:
+            en_US: TTL
+            ja_JP: TTL
+            pt_BR: TTL
+            zh_Hans: TTL
+          llm_description: Time-to-live in seconds. Default is 60. Use -1 for no expiry.
+          max: null
+          min: null
+          multiple: false
+          name: ttl
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          key: ''
+          name: ''
+          ttl: ''
+          value: ''
+        plugin_id: eft/redis
+        plugin_unique_identifier: eft/redis:1.0.4@9183c375233e60ead40b17af358cdce3701f1e849b57a5c9527e0b078a782ef
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=35c01b1b-1d56-4d5b-b438-81a35e9bccbc&filename=77742ca2795bc51bc806762c7a2208d76563e0994aea6363326240a38bdeca2d.svg
+        provider_icon_dark: ''
+        provider_id: eft/redis/redis
+        provider_name: eft/redis/redis
+        provider_show_name: Redis
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: 写入建单频控
+        tool_configurations: {}
+        tool_description: Store a value in Redis with TTL.
+        tool_label: Redis SET
+        tool_name: redis-set
+        tool_node_version: '2'
+        tool_parameters:
+          key:
+            type: mixed
+            value: '{{#1796782351610.chat_id#}}:{{#1796790000002.sender_open_id#}}'
+          name:
+            type: mixed
+            value: ticket_rate
+          ttl:
+            type: constant
+            value: 300
+          value:
+            type: mixed
+            value: '{{#1796790000036.ticket_no#}}|{{#sys.timestamp#}}'
+        type: tool
+      height: 116
+      id: '1796790000044'
+      position:
+        x: 3425
+        y: 181
+      positionAbsolute:
+        x: 3425
+        y: 181
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - id: '1796790000045'
+      type: custom
+      position:
+        x: 3720
+        y: 181
+      positionAbsolute:
+        x: 3720
+        y: 181
+      sourcePosition: right
+      targetPosition: left
+      width: 242
+      height: 192
+      zIndex: 0
+      selected: false
+      data:
+        type: if-else
+        version: '2'
+        title: 判断是否建单成功
+        desc: 仅在 VeryOps 工单创建成功时写入频控记录，失败不占用用户的 5 分钟额度
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        cases:
+        - case_id: success_true
+          logical_operator: and
+          conditions:
+          - id: cond-ticket-success
+            comparison_operator: is
+            value: 'true'
+            varType: string
+            variable_selector:
+            - '1796790000036'
+            - success
+    viewport:
+      x: -1453.7869844619775
+      y: 69.04809577184884
+      zoom: 0.9210247541722327
+  rag_pipeline_variables: []

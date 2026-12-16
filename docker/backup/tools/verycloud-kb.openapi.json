@@ -1,0 +1,1249 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VeryCloud RAG 公共 API",
+    "description": "供自带大模型的外部系统调用的 REST API：服务探活、凭据校验、列出知识库和检索原文证据，不生成回答。凭证是个人 API Key 或 SSO access token，都按凭证所属用户的权限访问；个人 Key 还可以限定只访问部分知识库。",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://ragflow.verycloud.cn"
+    }
+  ],
+  "paths": {
+    "/api/public/v1/health": {
+      "get": {
+        "tags": [
+          "服务与凭据"
+        ],
+        "summary": "服务探活",
+        "operationId": "public_health_check",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Public Health Check Api Public V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/credentials/status": {
+      "get": {
+        "tags": [
+          "服务与凭据"
+        ],
+        "summary": "凭据状态",
+        "description": "Validate the API key or SSO access token and return the user it acts as and its scopes. MCP calls this before every request; it has its own rate-limit budget.",
+        "operationId": "public_credentials_status",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCredentialStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key or access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the required scope, or the identity may not use the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage, indexing, or model service is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "VCRAGApiKey": []
+          },
+          {
+            "BearerApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/search": {
+      "post": {
+        "tags": [
+          "检索"
+        ],
+        "summary": "检索知识库证据",
+        "description": "Return source passages for a query without generating an answer. Each result is one matched chunk with its raw reranker score (rerankScore) and the neighbouring chunks retrieval added (context). relevance is matched, no_match (the best rerankScore is below minScore, so results is empty: the authorized knowledge bases hold no answer) or unscored (no reranker ran, so judge relevance yourself). topK (1-50) is also the maximum number of results; fewer come back when the token limit in usage.limits is reached (usage.truncated).",
+        "operationId": "public_search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSearchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key or access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the required scope, or the identity may not use the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The credential has no knowledge base it may query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The embedding, reranker or retrieval backend is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The selected knowledge base does not exist or the credential may not query it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "VCRAGApiKey": []
+          },
+          {
+            "BearerApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/search/context": {
+      "post": {
+        "tags": [
+          "检索"
+        ],
+        "summary": "读取检索结果的上下文",
+        "description": "Read the context of one search result: scope=neighbors returns the chunks before and after it in document order (before/after 0-10, default 2), scope=section the whole parent section. The result grows outward from the chunk within the configured token limit (truncated is true when chunks were left out). Unknown and unauthorized chunks return 404.",
+        "operationId": "public_search_context",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSearchContextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSearchContextResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key or access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the required scope, or the identity may not use the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage, indexing, or model service is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The chunk does not exist or is not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "VCRAGApiKey": []
+          },
+          {
+            "BearerApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/knowledge-bases": {
+      "get": {
+        "tags": [
+          "知识库"
+        ],
+        "summary": "列出可检索知识库",
+        "operationId": "public_knowledge_bases_list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicKnowledgeBaseList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key or access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential lacks the required scope, or the identity may not use the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage, indexing, or model service is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "VCRAGApiKey": []
+          },
+          {
+            "BearerApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicContextChunk": {
+        "properties": {
+          "chunkId": {
+            "type": "integer",
+            "title": "Chunkid"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "headings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headings"
+          },
+          "pageNo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pageno"
+          },
+          "isTarget": {
+            "type": "boolean",
+            "title": "Istarget",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunkId",
+          "text"
+        ],
+        "title": "PublicContextChunk"
+      },
+      "PublicCredentialStatus": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "authMethod": {
+            "type": "string",
+            "enum": [
+              "api_key",
+              "sso"
+            ],
+            "title": "Authmethod"
+          },
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "apiKeyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apikeyid"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authMethod",
+          "userId",
+          "scopes"
+        ],
+        "title": "PublicCredentialStatus"
+      },
+      "PublicErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "description": "The request field a validation error names"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why validation failed, without the input value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PublicErrorDetail"
+      },
+      "PublicErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/PublicErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "PublicErrorResponse"
+      },
+      "PublicKnowledgeBase": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scope"
+        ],
+        "title": "PublicKnowledgeBase"
+      },
+      "PublicKnowledgeBaseList": {
+        "properties": {
+          "knowledgeBases": {
+            "items": {
+              "$ref": "#/components/schemas/PublicKnowledgeBase"
+            },
+            "type": "array",
+            "title": "Knowledgebases"
+          }
+        },
+        "type": "object",
+        "title": "PublicKnowledgeBaseList"
+      },
+      "PublicRetrievalCandidateTrace": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "knowledgeBaseId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledgebaseid"
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid"
+          },
+          "chunkId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunkid"
+          },
+          "parentKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentkey"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "retrievalRanks": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Retrievalranks"
+          },
+          "recallScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recallscore"
+          },
+          "rerankScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerankscore"
+          },
+          "finalScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalscore"
+          },
+          "rrfRank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrfrank"
+          },
+          "contextExpansion": {
+            "type": "boolean",
+            "title": "Contextexpansion",
+            "default": false
+          },
+          "parentRecovered": {
+            "type": "boolean",
+            "title": "Parentrecovered",
+            "default": false
+          },
+          "contextIncomplete": {
+            "type": "boolean",
+            "title": "Contextincomplete",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "source"
+        ],
+        "title": "PublicRetrievalCandidateTrace"
+      },
+      "PublicRetrievalStageTrace": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRetrievalCandidateTrace"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationms"
+          },
+          "addedCandidates": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRetrievalCandidateTrace"
+            },
+            "type": "array",
+            "title": "Addedcandidates"
+          },
+          "droppedCandidates": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRetrievalCandidateTrace"
+            },
+            "type": "array",
+            "title": "Droppedcandidates"
+          },
+          "selectionReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectionreason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "PublicRetrievalStageTrace"
+      },
+      "PublicRetrievalTrace": {
+        "properties": {
+          "denseQuery": {
+            "type": "string",
+            "title": "Densequery"
+          },
+          "bm25Query": {
+            "type": "string",
+            "title": "Bm25Query"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRetrievalStageTrace"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "durationMs": {
+            "type": "integer",
+            "title": "Durationms"
+          },
+          "zeroResults": {
+            "type": "boolean",
+            "title": "Zeroresults"
+          },
+          "parentDuplicateRate": {
+            "type": "number",
+            "title": "Parentduplicaterate"
+          },
+          "rerankerAttempted": {
+            "type": "boolean",
+            "title": "Rerankerattempted"
+          },
+          "rerankerFailed": {
+            "type": "boolean",
+            "title": "Rerankerfailed"
+          },
+          "rerankerFallbackReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerankerfallbackreason"
+          },
+          "stageChunkIds": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Stagechunkids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "denseQuery",
+          "bm25Query",
+          "durationMs",
+          "zeroResults",
+          "parentDuplicateRate",
+          "rerankerAttempted",
+          "rerankerFailed"
+        ],
+        "title": "PublicRetrievalTrace"
+      },
+      "PublicSearchContext": {
+        "properties": {
+          "chunkId": {
+            "type": "integer",
+            "title": "Chunkid"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ],
+            "title": "Position"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunkId",
+          "position",
+          "text"
+        ],
+        "title": "PublicSearchContext",
+        "description": "A neighbouring chunk retrieval added to complete a hit's context."
+      },
+      "PublicSearchContextRequest": {
+        "properties": {
+          "chunkId": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Chunkid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "neighbors",
+              "section"
+            ],
+            "title": "Scope",
+            "default": "neighbors"
+          },
+          "before": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Before",
+            "default": 2
+          },
+          "after": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "After",
+            "default": 2
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chunkId"
+        ],
+        "title": "PublicSearchContextRequest"
+      },
+      "PublicSearchContextResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "title": "Requestid"
+          },
+          "knowledgeBaseId": {
+            "type": "integer",
+            "title": "Knowledgebaseid"
+          },
+          "documentId": {
+            "type": "integer",
+            "title": "Documentid"
+          },
+          "fileName": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "neighbors",
+              "section"
+            ],
+            "title": "Scope"
+          },
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/PublicContextChunk"
+            },
+            "type": "array",
+            "title": "Chunks"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "maxTokens": {
+            "type": "integer",
+            "title": "Maxtokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "knowledgeBaseId",
+          "documentId",
+          "fileName",
+          "scope",
+          "truncated",
+          "maxTokens"
+        ],
+        "title": "PublicSearchContextResponse"
+      },
+      "PublicSearchHit": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "chunkId": {
+            "type": "integer",
+            "title": "Chunkid"
+          },
+          "knowledgeBaseId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledgebaseid"
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid"
+          },
+          "fileName": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "headings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headings"
+          },
+          "pageNo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pageno"
+          },
+          "clauseNo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clauseno"
+          },
+          "tableNo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tableno"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "rerankScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerankscore"
+          },
+          "context": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchContext"
+            },
+            "type": "array",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "chunkId",
+          "fileName",
+          "text"
+        ],
+        "title": "PublicSearchHit",
+        "description": "One matched chunk with only the fields a caller's model needs."
+      },
+      "PublicSearchLimits": {
+        "properties": {
+          "maxResults": {
+            "type": "integer",
+            "title": "Maxresults"
+          },
+          "maxTokens": {
+            "type": "integer",
+            "title": "Maxtokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "maxResults",
+          "maxTokens"
+        ],
+        "title": "PublicSearchLimits"
+      },
+      "PublicSearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "knowledgeBaseIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "type": "array",
+                "maxItems": 100,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledgebaseids"
+          },
+          "topK": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 50.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topk"
+          },
+          "minScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minscore"
+          },
+          "includeRetrievalTrace": {
+            "type": "boolean",
+            "title": "Includeretrievaltrace",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "PublicSearchRequest",
+        "description": "Retrieval only: no scenario, history or generation parameters."
+      },
+      "PublicSearchResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "title": "Requestid"
+          },
+          "knowledgeBases": {
+            "items": {
+              "$ref": "#/components/schemas/PublicKnowledgeBase"
+            },
+            "type": "array",
+            "title": "Knowledgebases"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchHit"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "relevance": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "no_match",
+              "unscored"
+            ],
+            "title": "Relevance"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/PublicSearchUsage"
+          },
+          "retrievalTrace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicRetrievalTrace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "relevance",
+          "usage"
+        ],
+        "title": "PublicSearchResponse"
+      },
+      "PublicSearchUsage": {
+        "properties": {
+          "retrievedChunks": {
+            "type": "integer",
+            "title": "Retrievedchunks"
+          },
+          "returnedChunks": {
+            "type": "integer",
+            "title": "Returnedchunks"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PublicSearchLimits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "retrievedChunks",
+          "returnedChunks",
+          "truncated",
+          "limits"
+        ],
+        "title": "PublicSearchUsage"
+      }
+    },
+    "securitySchemes": {
+      "VCRAGApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "VCRAG-API-Key"
+      },
+      "BearerApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization: Bearer <credential>: a personal VCRAG API Key (vcrag_sk_...) or an SSO access token issued by the configured identity provider. Both act as their user."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "服务与凭据",
+      "description": "服务探活和凭据（个人 API Key 或 SSO access token）校验接口。"
+    },
+    {
+      "name": "知识库",
+      "description": "当前凭证可检索的知识库发现接口。"
+    },
+    {
+      "name": "检索",
+      "description": "只返回原文证据、不生成回答的检索接口，供自带大模型的调用方使用。"
+    }
+  ]
+}

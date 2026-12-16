@@ -1,0 +1,59 @@
+# VeryCloud 机器人客服（原 aaa 工作流）—— 线上部署参数模板
+#
+# 用法：复制本文件为 params.<环境名>.yaml，填好线上取值后渲染：
+#   cp params.example.yaml params.prod.yaml
+#   python3 render.py --params params.prod.yaml --out workflow/aaa-lark-bot.prod.yml
+#
+# 规则：
+#   - 不写、或写 null 的项 = 沿用 DSL 里的原值（即下面注释里的"本地值"）。
+#   - 写了值的项才会被替换，且必须通过校验，否则不会生成文件。
+#   - 全部留空直接渲染，得到的文件与 workflow/aaa-lark-bot.yml 逐字节一致。
+
+# 可选。导入后在工作空间里显示的应用名。线上已有同名应用时建议改一个。
+# 本地值：VeryCloud机器人客服
+app_name: VeryCloud机器人客服
+
+# ---------------------------------------------------------------------------
+# 工作流环境变量（对应 Dify Studio 右上角"环境变量"里的 5 个）
+# ---------------------------------------------------------------------------
+environment_variables:
+
+  # 【必改】线上这个 Lark 机器人的 open_id，群聊里靠它精确判断"@的是不是本机器人"。
+  # 填错会导致群里 @机器人 完全不回复；留空则退化为按"Lark 应用机器人没有 user_id"这一特征识别。
+  # 必须以 ou_ 开头。
+  # 本地值：ou_b77af431b1ff144b43386d9ddxxxxxxx
+  bot_open_id: null
+
+  # 【按需】对外展示的机器人名称，出现在功能介绍和部分回复的开头。
+  bot_name: 智能助手
+
+  # 【必查】创建工单时的兜底产品 ID（VeryOps 里的产品 id，整数）。
+  # 注意 VeryOps 测试/生产环境的产品 ID 未必相同，要以线上 VeryOps 为准。
+  # 本地值：12
+  default_product_id: 12
+
+  # 【必改】工单归属产品的匹配目录。写成 YAML 列表即可，脚本会转成 JSON 字符串。
+  # 每项：id = VeryOps 产品 ID，name = 产品名，keywords = 群聊里出现即命中该产品的关键词。
+  # 本地只有 AI系统 一项，导致实测时 CDN 的故障工单被归到了 AI系统，线上务必补全。
+  # 本地值：[{"id": 12, "name": "AI系统", "keywords": ["AI", "智能助手", "机器人", "知识库", "模型", "默认"]}]
+  product_catalog: null
+  # product_catalog:
+  #   - id: 12
+  #     name: AI系统
+  #     keywords: [AI, 智能助手, 机器人, 知识库, 模型, 默认]
+  #   - id: 21
+  #     name: 融合CDN
+  #     keywords: [CDN, 加速, 回源, 缓存, 鉴权, 账单]
+
+  # 【按需】知识库没查到时的兜底引导文案（人工联系方式、工单入口等）。
+  # 本地值：如需人工工程师进一步协助，请在群内直接 @我 发送「创建工单」，我将自动整理群聊上下文提交至 VeryOps 运维平台跟进。
+  human_support_contact: null
+
+# ---------------------------------------------------------------------------
+# 可选：线上"VeryCloud知识库"自定义工具的 UUID。
+# 填了可以把 DSL 里"检索 VeryCloud 知识库"节点直接绑到线上工具，省去导入后手工重选工具、
+# 重填参数和异常处理。留空则导入后按文档 3.7 手工重绑。
+# 获取：在线上 Dify 重建好该工具后，浏览器地址栏 tool_id= 后面的那串，或查库
+#       SELECT id, name FROM tool_api_providers;
+# 本地值：44d8ed5f-d436-41d5-9d33-3b30xxxxxxxx
+kb_tool_provider_id: null
