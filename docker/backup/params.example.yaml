@@ -50,10 +50,9 @@ environment_variables:
   human_support_contact: null
 
 # ---------------------------------------------------------------------------
-# 可选：线上"VeryCloud知识库"自定义工具的 UUID。
-# 填了可以把 DSL 里"检索 VeryCloud 知识库"节点直接绑到线上工具，省去导入后手工重选工具、
+# 可选：线上"知识库"自定义工具的 UUID。
 # 重填参数和异常处理。留空则导入后按文档 3.7 手工重绑。
 # 获取：在线上 Dify 重建好该工具后，浏览器地址栏 tool_id= 后面的那串，或查库
 #       SELECT id, name FROM tool_api_providers;
-# 本地值：44d8ed5f-d436-41d5-9d33-3b30xxxxxxxx
+# eg：44d8ed5f-d436-41d5-9d33-3b30xxxxxxxx
 kb_tool_provider_id: null

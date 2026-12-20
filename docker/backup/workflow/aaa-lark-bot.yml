@@ -824,10 +824,10 @@ workflow:
       zIndex: 0
     - data:
         code: "def main(bot_name, raw_text) -> dict:\n    name = str(bot_name or \"\
-          智能助手\").strip() or \"智能助手\"\n    greeting = \"您好！\"\
-          \ if str(raw_text or \"\").strip() else \"您好，请问有什么可以帮您？\"\n\n    reply =\
-          \ f\"\"\"{greeting}我是 **{name}**。\n\n**我能帮您做什么**\n\n- **技术问题**：描述现象或报错，我检索知识库并附参考文档。\n\
-          \    \n        例：`融合CDN API怎么签名鉴权？`\n        例：`融合CDN怎么获取域名用量?`\n\n- **创建工单**：需要工程师介入时，我自动汇总群聊记录提交工单。\
+          智能助手\").strip() or \"智能助手\"\n    greeting = \"您好！\" if str(raw_text or \"\
+          \").strip() else \"您好，请问有什么可以帮您？\"\n\n    reply = f\"\"\"{greeting}我是 **{name}**。\n\
+          \n**我能帮您做什么**\n\n- **技术问题**：描述现象或报错，我检索知识库并附参考文档。\n    \n        例：`融合CDN\
+          \ API怎么签名鉴权？`\n        例：`融合CDN怎么获取域名用量?`\n\n- **创建工单**：需要工程师介入时，我自动汇总群聊记录提交工单。\
           \    \n        \n        例：`把刚才的报错创建成紧急工单`\n        例：`我在创建域名时报证书错误，创建工单`\n\
           - **常规咨询**：产品功能与使用方法，直接问即可。\n\n直接 @我 说出需求就好。知识库没有答案时，我会引导您创建工单。\"\"\"\n\
           \    return {\"reply\": reply}\n"
@@ -1554,12 +1554,34 @@ workflow:
           \ int(str(ts_val).strip())\n        if num > 10**11:\n            num =\
           \ num // 1000\n        tz = timezone(timedelta(hours=8))\n        return\
           \ datetime.fromtimestamp(num, tz=tz).strftime(\"%Y-%m-%d %H:%M:%S\")\n \
-          \   except Exception:\n        return \"\"\n\n\ndef main(history_json, history_text,\
+          \   except Exception:\n        return \"\"\n\n\ndef _mention_open_id(mention)\
+          \ -> str:\n    if not isinstance(mention, dict):\n        return \"\"\n\
+          \    mid = mention.get(\"id\")\n    if isinstance(mid, dict):\n        return\
+          \ str(mid.get(\"open_id\") or mid.get(\"user_id\") or \"\").strip()\n  \
+          \  return str(mid or \"\").strip()\n\n\ndef _collect_identity(items, current_sender:\
+          \ str) -> dict:\n    \"\"\"Extract chat name and speaker names from message\
+          \ history.\n\n    get_chat_messages returns chat_default_name on each message\
+          \ item, and each\n    message's mentions carry display names keyed by open_id.\
+          \ Our bot replies\n    @ the requester, so the requester's name normally\
+          \ appears in mentions.\n    \"\"\"\n    chat_name = \"\"\n    mention_names\
+          \ = {}\n    for item in items:\n        if not isinstance(item, dict):\n\
+          \            continue\n        if not chat_name:\n            name = str(item.get(\"\
+          chat_default_name\") or item.get(\"chat_name\") or \"\").strip()\n     \
+          \       if name:\n                chat_name = name\n        mentions = item.get(\"\
+          mentions\")\n        if isinstance(mentions, list):\n            for mention\
+          \ in mentions:\n                if not isinstance(mention, dict):\n    \
+          \                continue\n                mid = _mention_open_id(mention)\n\
+          \                name = str(mention.get(\"name\") or \"\").strip()\n   \
+          \             if mid and name:\n                    mention_names.setdefault(mid,\
+          \ name)\n    sender_name = mention_names.get(current_sender, \"\") if current_sender\
+          \ else \"\"\n    return {\"chat_name\": chat_name, \"sender_name\": sender_name,\
+          \ \"mention_names\": mention_names}\n\n\ndef main(history_json, history_text,\
           \ error_message, current_text, chat_id, chat_type, sender_open_id) -> dict:\n\
           \    err = str(error_message or \"\").strip()\n    raw_text = str(history_text\
           \ or \"\").strip()\n    cur = str(current_text or \"\").strip()\n    cur_sender\
-          \ = str(sender_open_id or \"\").strip()\n\n    if err or raw_text == \"\
-          __TOOL_ERROR__\":\n        is_perm = (\"230027\" in err) or (\"im:message.group_msg\"\
+          \ = str(sender_open_id or \"\").strip()\n    identity = {\"chat_name\":\
+          \ \"\", \"sender_name\": \"\", \"mention_names\": {}}\n\n    if err or raw_text\
+          \ == \"__TOOL_ERROR__\":\n        is_perm = (\"230027\" in err) or (\"im:message.group_msg\"\
           \ in err) or (\"Lack of necessary permissions\" in err)\n        status\
           \ = \"no_permission\" if is_perm else \"error\"\n        note = (\n    \
           \        \"未获取到群聊历史（机器人尚缺少 Lark im:message.group_msg 权限），仅基于当前消息分析。\"\n\
@@ -1567,8 +1589,9 @@ workflow:
           \n        )\n        transcript = f\"[当前触发消息] {cur}\" if cur else \"\"\n\
           \        return {\n            \"history_status\": status,\n           \
           \ \"message_count\": 1 if cur else 0,\n            \"transcript\": transcript,\n\
-          \            \"history_note\": note,\n        }\n\n    payload = None\n\
-          \    if isinstance(history_json, list) and history_json and isinstance(history_json[0],\
+          \            \"history_note\": note,\n            \"chat_name\": \"\",\n\
+          \            \"sender_name\": \"\",\n        }\n\n    payload = None\n \
+          \   if isinstance(history_json, list) and history_json and isinstance(history_json[0],\
           \ dict):\n        payload = history_json[0]\n    elif isinstance(history_json,\
           \ dict):\n        payload = history_json\n    elif raw_text:\n        try:\n\
           \            parsed = json.loads(raw_text)\n            if isinstance(parsed,\
@@ -1578,7 +1601,14 @@ workflow:
           \    transcript = f\"[当前触发消息] {cur}\" if cur else \"\"\n        return {\n\
           \            \"history_status\": \"empty\",\n            \"message_count\"\
           : 1 if cur else 0,\n            \"transcript\": transcript,\n          \
-          \  \"history_note\": \"未查到近期历史消息，仅基于当前消息分析。\",\n        }\n\n    # 接口按 ByCreateTimeDesc\
+          \  \"history_note\": \"未查到近期历史消息，仅基于当前消息分析。\",\n            \"chat_name\"\
+          : \"\",\n            \"sender_name\": \"\",\n        }\n\n    identity =\
+          \ _collect_identity(items, cur_sender)\n    chat_name = identity[\"chat_name\"\
+          ]\n    sender_name = identity[\"sender_name\"]\n    mention_names = identity[\"\
+          mention_names\"]\n\n    def _label_for(sender_id: str, is_current: bool)\
+          \ -> str:\n        name = mention_names.get(sender_id) or (sender_name if\
+          \ is_current else \"\")\n        if name:\n            return name\n   \
+          \     return sender_id[-6:] if sender_id else \"未知\"\n\n    # 接口按 ByCreateTimeDesc\
           \ 倒序返回，这里翻转为从早到晚的正序时间线\n    chronological = list(reversed(items))\n    lines\
           \ = []\n    for item in chronological:\n        if not isinstance(item,\
           \ dict) or item.get(\"deleted\"):\n            continue\n        msg_type\
@@ -1589,23 +1619,28 @@ workflow:
           \n        sender = item.get(\"sender\") or {}\n        s_type = str(sender.get(\"\
           sender_type\") or \"\").lower()\n        s_id = str(sender.get(\"id\") or\
           \ \"\")\n        if s_type == \"app\":\n            role = \"机器人\"\n   \
-          \     elif cur_sender and s_id == cur_sender:\n            role = f\"当前发起人({s_id[-6:]})\"\
-          \n        else:\n            role = f\"群成员({s_id[-6:] if s_id else '未知'})\"\
-          \n\n        ts_str = _fmt_ts(item.get(\"create_time\"))\n        prefix\
-          \ = f\"[{ts_str}] {role}\" if ts_str else f\"[{role}]\"\n        lines.append(f\"\
-          {prefix}: {parsed_text[:600]}\")\n\n    # 控制总长度在 8000 字符以内，优先保留最新消息\n  \
-          \  selected = []\n    total_len = 0\n    for line in reversed(lines):\n\
-          \        if total_len + len(line) + 1 > 8000:\n            break\n     \
-          \   selected.append(line)\n        total_len += len(line) + 1\n    selected.reverse()\n\
-          \n    transcript = \"\\n\".join(selected) if selected else (f\"[当前触发消息]\
-          \ {cur}\" if cur else \"\")\n    return {\n        \"history_status\": \"\
-          ok\",\n        \"message_count\": len(selected),\n        \"transcript\"\
-          : transcript,\n        \"history_note\": f\"已获取近 {len(selected)} 条群聊历史消息。（当前时间：{datetime.fromtimestamp(int(time.time()),\
+          \     elif cur_sender and s_id == cur_sender:\n            role = f\"当前发起人({_label_for(s_id,\
+          \ True)})\"\n        else:\n            role = f\"群成员({_label_for(s_id,\
+          \ False)})\"\n\n        ts_str = _fmt_ts(item.get(\"create_time\"))\n  \
+          \      prefix = f\"[{ts_str}] {role}\" if ts_str else f\"[{role}]\"\n  \
+          \      lines.append(f\"{prefix}: {parsed_text[:600]}\")\n\n    # 控制总长度在\
+          \ 8000 字符以内，优先保留最新消息\n    selected = []\n    total_len = 0\n    for line\
+          \ in reversed(lines):\n        if total_len + len(line) + 1 > 8000:\n  \
+          \          break\n        selected.append(line)\n        total_len += len(line)\
+          \ + 1\n    selected.reverse()\n\n    transcript = \"\\n\".join(selected)\
+          \ if selected else (f\"[当前触发消息] {cur}\" if cur else \"\")\n    return {\n\
+          \        \"history_status\": \"ok\",\n        \"message_count\": len(selected),\n\
+          \        \"transcript\": transcript,\n        \"history_note\": f\"已获取近\
+          \ {len(selected)} 条群聊历史消息。（当前时间：{datetime.fromtimestamp(int(time.time()),\
           \ tz=timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')}）\",\n   \
-          \ }\n"
+          \     \"chat_name\": chat_name,\n        \"sender_name\": sender_name,\n\
+          \    }\n"
         code_language: python3
-        desc: 按时间正序重构对话时间线，还原 @ 成员并处理无权限降级
+        desc: 从历史消息中提取群聊名称与发言人姓名，按时间正序重构对话时间线并处理无权限降级
         outputs:
+          chat_name:
+            children: null
+            type: string
           history_note:
             children: null
             type: string
@@ -1615,6 +1650,9 @@ workflow:
           message_count:
             children: null
             type: number
+          sender_name:
+            children: null
+            type: string
           transcript:
             children: null
             type: string
@@ -1679,21 +1717,21 @@ workflow:
         prompt_template:
         - id: d2e18872-a76d-43b2-9a39-79748323f746
           role: system
-          text: "你是运维工单分析助手。\n请结合【群聊近期历史记录】和【当前触发消息】，分析客户希望提交的问题，提炼出结构化的\
-            \ VeryOps 工单参数，并**只输出一个合法 JSON 对象**（不要包含任何额外解释文字）。\n\n输出 JSON Schema：\n\
-            {\n  \"can_create\": true,\n  \"title\": \"不超过60字的清晰工单标题\",\n  \"description\"\
-            : \"面向运维工程师的结构化问题描述\",\n  \"product_id\": 12,\n  \"product_name\": \"\
-            所属产品名称\",\n  \"priority\": \"NORMAL\",\n  \"missing_info_prompt\": \"\"\
-            \n}\n\n字段判断规则：\n1. **can_create（布尔值）**：\n   - 当历史消息或当前消息中包含**具体的故障现象、技术异常、配置诉求、业务问题或操作请求**时，设为\
-            \ `true`。\n   - 如果对话中完全没有任何具体问题（例如用户仅发了「帮我建个工单」，且历史记录里也只有打招呼或空内容），设为 `false`，并在\
-            \ `missing_info_prompt` 中礼貌、简洁地引导客户补充关键信息（问题现象、影响域名/业务、报错内容、发生时间）。\n2.\
-            \ **title**：简洁精准，不超过 60 字，例如 `融合CDN账单接口调用返回401签名失败`。\n3. **description**：用清晰的纯文本分点整理，包含：\n\
+          text: "你是运维工单分析助手。\n请结合【群聊近期历史记录】和【当前触发消息】，分析客户希望提交的问题，提炼出结构化的 VeryOps 工单参数，并**只输出一个合法\
+            \ JSON 对象**（不要包含任何额外解释文字）。\n\n输出 JSON Schema：\n{\n  \"can_create\": true,\n\
+            \  \"title\": \"不超过60字的清晰工单标题\",\n  \"description\": \"面向运维工程师的结构化问题描述\"\
+            ,\n  \"product_id\": 12,\n  \"product_name\": \"所属产品名称\",\n  \"priority\"\
+            : \"NORMAL\",\n  \"missing_info_prompt\": \"\"\n}\n\n字段判断规则：\n1. **can_create（布尔值）**：\n\
+            \   - 当历史消息或当前消息中包含**具体的故障现象、技术异常、配置诉求、业务问题或操作请求**时，设为 `true`。\n   - 如果对话中完全没有任何具体问题（例如用户仅发了「帮我建个工单」，且历史记录里也只有打招呼或空内容），设为\
+            \ `false`，并在 `missing_info_prompt` 中礼貌、简洁地引导客户补充关键信息（问题现象、影响域名/业务、报错内容、发生时间）。\n\
+            2. **title**：简洁精准，不超过 60 字，例如 `融合CDN账单接口调用返回401签名失败`。\n3. **description**：用清晰的纯文本分点整理，包含：\n\
             \   - 时间规则：历史记录里形如 [2026-12-15 10:00:00] 的时间就是事件真实发生时间（已含年份）。【影响范围与时间】必须直接引用这些时间，**禁止自行猜测或改写年份**；未提及则写“群聊未明确提及”。\n\
             \   - 【问题概要】一句话总结核心诉求\n   - 【现象与报错】如实摘录群聊中提到的域名、接口、错误码、现象（严禁虚构不存在的数据）\n\
             \   - 【影响范围与时间】根据聊天记录提炼，未提及则写“群聊未明确提及”\n   - 【已沟通/排查信息】如群内已有排查过程或机器人前期回复，简要总结\n\
-            4. **product_id & product_name**：\n   - 优先从下方【可用产品目录】中按关键词匹配最贴合的 `id`\
-            \ 与 `name`；\n   - 若无法明确匹配或目录仅有默认项，使用默认产品 ID：{{#env.default_product_id#}}。\n\
-            5. **priority**：\n   - 仅允许 `\"NORMAL\"` 或 `\"URGENT\"`。\n   - 仅当涉及生产业务中断、大面积故障、核心服务不可用或客户明确表示“紧急/加急/P0/线上故障”时设为\
+            \   - 发起人称呼：如果已知发起人姓名，请使用真实姓名（例如“客户（发起人 张三）”），不要只写 OpenID 尾号。\n4. **product_id\
+            \ & product_name**：\n   - 优先从下方【可用产品目录】中按关键词匹配最贴合的 `id` 与 `name`；\n  \
+            \ - 若无法明确匹配或目录仅有默认项，使用默认产品 ID：{{#env.default_product_id#}}。\n5. **priority**：\n\
+            \   - 仅允许 `\"NORMAL\"` 或 `\"URGENT\"`。\n   - 仅当涉及生产业务中断、大面积故障、核心服务不可用或客户明确表示“紧急/加急/P0/线上故障”时设为\
             \ `\"URGENT\"`，其他情况一律设为 `\"NORMAL\"`。\n6. **missing_info_prompt**：\n \
             \  - `can_create` 为 `true` 时填空字符串 `\"\"`；\n   - `can_create` 为 `false`\
             \ 时填写给客户的友好中文回复。"
@@ -1702,6 +1740,10 @@ workflow:
           text: '【历史消息拉取状态】{{#1796790000031.history_status#}}（{{#1796790000031.history_note#}}）
 
             【当前会话类型】{{#1796782351610.chat_type#}}
+
+            【群聊名称】{{#1796790000031.chat_name#}}
+
+            【发起人】{{#1796790000031.sender_name#}}（OpenID：{{#1796790000002.sender_open_id#}}）
 
             【当前触发消息】
 
@@ -1749,24 +1791,24 @@ workflow:
           }\")\n    if start != -1 and end > start:\n        try:\n            return\
           \ json.loads(text[start : end + 1])\n        except Exception:\n       \
           \     pass\n    return None\n\n\ndef main(llm_output, default_product_id,\
-          \ chat_id, chat_type, sender_open_id, history_status) -> dict:\n    try:\n\
-          \        fallback_pid = int(default_product_id) if default_product_id not\
-          \ in (None, \"\") else 12\n    except Exception:\n        fallback_pid =\
-          \ 12\n    if fallback_pid <= 0:\n        fallback_pid = 12\n\n    data =\
-          \ _extract_json(llm_output)\n    if not isinstance(data, dict):\n      \
-          \  return {\n            \"can_create\": \"false\",\n            \"title\"\
-          : \"\",\n            \"description\": \"\",\n            \"product_id\"\
-          : fallback_pid,\n            \"product_name\": \"AI系统\",\n            \"\
-          priority\": \"NORMAL\",\n            \"missing_info_prompt\": (\n      \
-          \          \"抱歉，我未能从当前消息中提取出完整的工单信息。\\n\"\n                \"请补充说明：1) 具体问题现象/报错信息；2)\
-          \ 受影响的业务、域名或服务；3) 发生时间及是否紧急。\\n\"\n                \"补充后再次 @我 发送「创建工单」即可。\"\
-          \n            ),\n        }\n\n    raw_can_create = data.get(\"can_create\"\
-          )\n    can_create_bool = raw_can_create is True or str(raw_can_create).strip().lower()\
-          \ == \"true\"\n\n    title = str(data.get(\"title\") or \"\").strip()[:200]\n\
-          \    description = str(data.get(\"description\") or \"\").strip()[:45000]\n\
-          \n    try:\n        pid = int(data.get(\"product_id\"))\n        if pid\
-          \ <= 0:\n            pid = fallback_pid\n    except Exception:\n       \
-          \ pid = fallback_pid\n\n    product_name = str(data.get(\"product_name\"\
+          \ chat_id, chat_type, sender_open_id, history_status, chat_name, sender_name)\
+          \ -> dict:\n    try:\n        fallback_pid = int(default_product_id) if\
+          \ default_product_id not in (None, \"\") else 12\n    except Exception:\n\
+          \        fallback_pid = 12\n    if fallback_pid <= 0:\n        fallback_pid\
+          \ = 12\n\n    data = _extract_json(llm_output)\n    if not isinstance(data,\
+          \ dict):\n        return {\n            \"can_create\": \"false\",\n   \
+          \         \"title\": \"\",\n            \"description\": \"\",\n       \
+          \     \"product_id\": fallback_pid,\n            \"product_name\": \"AI系统\"\
+          ,\n            \"priority\": \"NORMAL\",\n            \"missing_info_prompt\"\
+          : (\n                \"抱歉，我未能从当前消息中提取出完整的工单信息。\\n\"\n                \"\
+          请补充说明：1) 具体问题现象/报错信息；2) 受影响的业务、域名或服务；3) 发生时间及是否紧急。\\n\"\n              \
+          \  \"补充后再次 @我 发送「创建工单」即可。\"\n            ),\n        }\n\n    raw_can_create\
+          \ = data.get(\"can_create\")\n    can_create_bool = raw_can_create is True\
+          \ or str(raw_can_create).strip().lower() == \"true\"\n\n    title = str(data.get(\"\
+          title\") or \"\").strip()[:200]\n    description = str(data.get(\"description\"\
+          ) or \"\").strip()[:45000]\n\n    try:\n        pid = int(data.get(\"product_id\"\
+          ))\n        if pid <= 0:\n            pid = fallback_pid\n    except Exception:\n\
+          \        pid = fallback_pid\n\n    product_name = str(data.get(\"product_name\"\
           ) or \"\").strip() or f\"产品#{pid}\"\n    priority = str(data.get(\"priority\"\
           ) or \"NORMAL\").strip().upper()\n    if priority not in (\"NORMAL\", \"\
           URGENT\"):\n        priority = \"NORMAL\"\n\n    missing_prompt = str(data.get(\"\
@@ -1782,17 +1824,19 @@ workflow:
           \           \"description\": description,\n            \"product_id\": pid,\n\
           \            \"product_name\": product_name,\n            \"priority\":\
           \ priority,\n            \"missing_info_prompt\": missing_prompt,\n    \
-          \    }\n\n    # 附加标准来源追踪信息，便于运维回溯原群聊\n    meta_footer = (\n        f\"\\\
-          n\\n---\\n\"\n        f\"来源渠道：Lark ({chat_type or 'unknown'})\\n\"\n   \
-          \     f\"会话 ID：{chat_id or '-'}\\n\"\n        f\"触发人 OpenID：{sender_open_id\
-          \ or '-'}\"\n    )\n    if str(chat_id or \"\") not in description:\n  \
-          \      description = description + meta_footer\n\n    return {\n       \
-          \ \"can_create\": \"true\",\n        \"title\": title,\n        \"description\"\
-          : description,\n        \"product_id\": pid,\n        \"product_name\":\
-          \ product_name,\n        \"priority\": priority,\n        \"missing_info_prompt\"\
-          : \"\",\n    }\n"
+          \    }\n\n    # 附加标准来源追踪信息，便于运维回溯原群聊和发起人\n    meta_footer = (\n        f\"\
+          \\n\\n---\\n\"\n        f\"来源渠道：Lark ({chat_type or 'unknown'})\\n\"\n \
+          \       f\"群聊名称：{str(chat_name or '').strip() or '-'}\\n\"\n        f\"\
+          会话 ID：{chat_id or '-'}\\n\"\n        f\"发起人：{str(sender_name or '').strip()\
+          \ or '-'}\\n\"\n        f\"触发人 OpenID：{sender_open_id or '-'}\"\n    )\n\
+          \    if \"来源渠道：\" not in description:\n        description = description\
+          \ + meta_footer\n\n    return {\n        \"can_create\": \"true\",\n   \
+          \     \"title\": title,\n        \"description\": description,\n       \
+          \ \"product_id\": pid,\n        \"product_name\": product_name,\n      \
+          \  \"priority\": priority,\n        \"missing_info_prompt\": \"\",\n   \
+          \ }\n"
         code_language: python3
-        desc: 解析 JSON 并校验必填字段、产品 ID 与优先级白名单，附加来源追溯
+        desc: 解析 JSON 并校验必填字段、产品 ID 与优先级白名单，附加群聊名称、发起人与来源追溯
         outputs:
           can_create:
             children: null
@@ -1843,6 +1887,14 @@ workflow:
           - '1796790000031'
           - history_status
           variable: history_status
+        - value_selector:
+          - '1796790000031'
+          - chat_name
+          variable: chat_name
+        - value_selector:
+          - '1796790000031'
+          - sender_name
+          variable: sender_name
       height: 96
       id: '1796790000033'
       position:
@@ -2192,10 +2244,10 @@ workflow:
           reply:
             children: null
             type: string
-          ticket_no:
+          success:
             children: null
             type: string
-          success:
+          ticket_no:
             children: null
             type: string
         selected: false
@@ -3142,39 +3194,39 @@ workflow:
       type: custom
       width: 242
       zIndex: 0
-    - id: '1796790000045'
-      type: custom
+    - data:
+        cases:
+        - case_id: success_true
+          conditions:
+          - comparison_operator: is
+            id: cond-ticket-success
+            value: 'true'
+            varType: string
+            variable_selector:
+            - '1796790000036'
+            - success
+          logical_operator: and
+        desc: 仅在 VeryOps 工单创建成功时写入频控记录，失败不占用用户的 5 分钟额度
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        title: 判断是否建单成功
+        type: if-else
+        version: '2'
+      height: 192
+      id: '1796790000045'
       position:
         x: 3720
         y: 181
       positionAbsolute:
         x: 3720
         y: 181
+      selected: false
       sourcePosition: right
       targetPosition: left
+      type: custom
       width: 242
-      height: 192
       zIndex: 0
-      selected: false
-      data:
-        type: if-else
-        version: '2'
-        title: 判断是否建单成功
-        desc: 仅在 VeryOps 工单创建成功时写入频控记录，失败不占用用户的 5 分钟额度
-        isInIteration: false
-        isInLoop: false
-        selected: false
-        cases:
-        - case_id: success_true
-          logical_operator: and
-          conditions:
-          - id: cond-ticket-success
-            comparison_operator: is
-            value: 'true'
-            varType: string
-            variable_selector:
-            - '1796790000036'
-            - success
     viewport:
       x: -1453.7869844619775
       y: 69.04809577184884
